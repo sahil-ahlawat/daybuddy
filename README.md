@@ -1,16 +1,68 @@
-# DailyBuddy handover — 2026-12-04
-Extract this folder into your existing cloned Git repository. Merge, do not overwrite existing configs or files without review. You can keep the handover folder at repo root; copy `assets/brand/` and `assets/data/quotes.json` to the actual app root's assets directory if app is nested. Give implementation agent the following prompt (copy exactly or adapt):
+# DailyBuddy
 
-> You are the implementation agent working inside the existing cloned DailyBuddy Git repository. Read `DailyBuddy_Handover/AGENT.md` and all `docs/`, `templates/`, `store/README.md` and design references in the handover folder (or `AGENT.md` if extracted at repo root). Implement the entire app, not a mockup, using the included brand assets and unmodified quotes. Inspect existing code and preserve identifiers/project/credentials. Work in a feature branch, test thoroughly on both platforms, link my existing Expo account using interactive EAS CLI or authorized token, configure the Free plan builds, prepare signed Android AAB and iOS IPA, prepare actual store screenshots, and push your reviewed changes to the existing Git origin. Do not use paid services, introduce a backend, fabricate tests or publish publicly without my approval. Ask only for missing owner credentials/IDs through secure local workflows. Record exact blockers, test results, build URLs, and Git commit SHA. Follow the acceptance matrix and release runbook; no missing details or silent shortcuts.
+A clean, offline-first daily task planner built with React Native, Expo (SDK 57), and TypeScript.
 
-Contents:
-- `AGENT.md`: complete product and implementation specification; source of truth.
-- `docs/DESIGN.md`, `docs/EXPO_RELEASE.md`, `docs/TEST_MATRIX.md`: visual tokens, release/account steps, tests.
-- `assets/brand/`: original vector mark plus production PNG app icon, adaptive icon variants, light/dark splash, notification icon, lotus backgrounds.
-- `assets/data/quotes.json`: exact supplied 100-quote JSON, unchanged.
-- `design-references/`: all eight original UI references.
-- `templates/`: example EAS, app config and env, release status (not drop-in if repo already configured).
-- `store/`: static listing graphics, metadata draft, real-capture instructions and design-only screenshot drafts.
-- `tools/generate_assets.py`: reproducible vector asset and optional screenshot wrapper generation; Python dependencies for design tooling only, not app runtime.
+> **Tagline:** A little plan. A better day.
 
-This is an implementation handover, not a built or published app. Actual EAS/Git connection, signing, native tests and store screenshots require the agent's checked-out repository and owner access. The proposed app identity and notification scheduling tradeoffs are documented for owner approval. The design uses new original gold lotus/check mark derived from the reference aesthetic, not the exact green logo in concept 02. The native splash is intentionally minimal, as Android 12+ uses centered splash assets. No account credentials are included.
+## Features
+- **Offline-first local storage:** All tasks, completions, settings, quote state, and notification ledger live locally on the device under a single versioned `AsyncStorage` envelope (`dailybuddy:v1`), with serialized writes and corrupt-data backup/recovery. No backend, accounts, or external database.
+- **Today's plan:** Greeting based on device local hour, localized date, daily quote card, `N of M done` progress pill computed from today's occurrences, time-sorted incomplete tasks above completed tasks, overdue indicators, and accessible completion/editing controls.
+- **Recurrence options:** One-time (`Never`), `Every day`, `Weekdays`, `Weekends`, `Every week` (selectable weekday), and `Custom` (Mon–Sun multi-select). One-time tasks do not roll over to tomorrow; repeating tasks appear on matching local dates on or after their start date and are manageable in **Settings → Manage repeating tasks**.
+- **Local notifications:** OS-scheduled local reminders via `expo-notifications` (`dailybuddy-tasks` and `dailybuddy-morning` Android channels), 60-slot OS pending budget with nearest-due priority, crash-resilient ledger reconciliation, and early-completion exception handling for recurring tasks.
+- **Daily inspiration & morning plan:** Configurable morning planning reminder (07:00 default) backed by 7 weekly slots rotating deterministically through all 100 entries in `assets/data/quotes.json` (50 Bhagavad Gita-inspired paraphrases and 50 original motivational quotes).
+- **Themes:** Light, Dark, and Follow device (`system`).
+- **Privacy-respecting footer ad:** One anchored adaptive banner (`react-native-google-mobile-ads`) on Home only, hidden when sheets or keyboard are open, gated by Google UMP consent, non-personalized by default, and collapsed cleanly when offline or failed.
+
+## Project Structure
+- `App.tsx` — Root safe-area container, Home layout, lifecycle refresh, and sheet orchestration.
+- `src/domain/` — Pure TypeScript logic (`types.ts`, `calendar.ts`, `recurrence.ts`, `quotes.ts`, `notificationPlanner.ts`).
+- `src/services/` — Persistence (`storage.ts`), OS notifications (`notifications.ts`), AdMob/UMP (`ads.ts`), and external URLs (`links.ts`).
+- `src/hooks/usePlanner.ts` — Planner state, AppState/midnight/timezone sync, notification tap handling.
+- `src/components/` — `QuoteCard.tsx`, `TaskRow.tsx`, `TaskSheet.tsx`, `SettingsSheet.tsx`, `AdFooter.tsx`.
+- `src/theme.ts` — Verified light/dark color tokens, spacing, and radii.
+- `assets/brand/` & `assets/data/quotes.json` — Brand artwork and unmodified 100-quote dataset.
+- `app.config.ts` & `eas.json` — Managed Expo CNG configuration and EAS Free build/submit profiles.
+- `__tests__/` — Unit and React Native Testing Library suites.
+
+## Prerequisites & Setup
+- Node.js 20 LTS (or 22 LTS) and npm 10+
+- Expo account & EAS CLI (`npx eas-cli@latest`) for native development/production builds
+
+```bash
+cp .env.example .env.local
+npm ci
+```
+
+## Available Scripts
+- `npm start` — Start Expo dev server (`npx expo start --dev-client` for native dev builds)
+- `npm run typecheck` — Run strict TypeScript check (`tsc --noEmit`)
+- `npm run lint` — Run ESLint (`eslint .`)
+- `npm test -- --runInBand` — Run Jest unit and component test suites
+- `npx expo install --check` — Verify Expo SDK dependency compatibility
+- `npx expo-doctor` — Run Expo project health checks
+
+## Offline & Scheduling Limitations
+- **No cloud sync or backup:** Tasks and completion history are stored locally on the device (subject only to OS device backups if enabled by the user). Uninstalling or resetting data removes local planner data.
+- **OS notification limits:** Notifications are scheduled locally using up to 60 pending OS slots (including 7 morning slots when enabled). Delivery depends on device permissions, battery optimization/Doze, Focus/DND, and OEM background rules. Force-stopping the app on Android clears pending OS alarms until reopened.
+- **Early completion of recurring tasks:** Completing a recurring task before its scheduled time today suppresses today's reminder by temporarily replacing that weekday slot with up to 4 future one-shot dates. Reopening the app on a later day restores the normal repeating trigger.
+- **Morning quotes while closed:** Because local OS weekly notifications carry static payloads, if the app stays unopened for multiple weeks, those 7 weekday slots repeat their current 7 quotes until the app is opened again to rotate further through the 100-quote cycle.
+
+## Build & Release Workflow
+1. Authenticate and link the owner's Expo account:
+   ```bash
+   npx eas-cli@latest login
+   npx eas-cli@latest init --id <OWNER_PROJECT_UUID>
+   ```
+2. Build native development clients (uses Google sample AdMob IDs and `TestIds.BANNER`):
+   ```bash
+   npx eas-cli@latest build --platform android --profile development
+   npx eas-cli@latest build --platform ios --profile development
+   ```
+3. Configure production EAS environment variables (`EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`, `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`, `EXPO_PUBLIC_PRIVACY_POLICY_URL`, `EXPO_PUBLIC_SUPPORT_URL`, `EXPO_PUBLIC_EXPO_PROJECT_ID`, and confirmed identifiers). `app.config.ts` refuses production builds if any required AdMob ID or Privacy Policy URL is missing.
+4. Prepare signed production AAB and IPA builds on the Expo Free plan:
+   ```bash
+   npx eas-cli@latest build --platform android --profile production
+   npx eas-cli@latest build --platform ios --profile production
+   ```
+
+See [docs/RELEASE_STATUS.md](docs/RELEASE_STATUS.md) and [docs/EXPO_RELEASE.md](docs/EXPO_RELEASE.md) for current verification results and remaining owner release items.
