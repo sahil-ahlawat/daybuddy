@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native generated folders (CNG managed)
+/ios
+/android
+.kotlin/
+*.orig.*
+
+# Signing keys, certificates, credentials & service accounts
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+*service-account*.json
+*play-credentials*.json
+google-services.json
+GoogleService-Info.plist
+AuthKey_*.p8
+
+# Environment files (keep .env.example only)
+.env
+.env.*
+!.env.example
+
+# Metro & Logs
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# Build outputs
+*.aab
+*.apk
+*.ipa
+coverage/
+*.tsbuildinfo
+
+# OS
+.DS_Store
