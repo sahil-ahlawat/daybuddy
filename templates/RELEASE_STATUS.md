@@ -1,0 +1,18 @@
+# Release status — fill in, never mark untested work as passing
+- Repository / branch / commit:
+- Expo owner / project URL / project ID (public metadata):
+- SDK / Node / Android target / iOS SDK / app version:
+- Confirmed bundle ID / package:
+- Unit/component tests (command/result):
+- Typecheck/lint/doctor/export (command/result):
+- Native Android tests (device/OS/build/result):
+- Native iOS tests (device/OS/build/result):
+- Notification exceptions/limits verified:
+- Ads and consent test status:
+- Privacy policy URL verified (no secrets):
+- Android build ID / URL / AAB:
+- iOS build ID / URL / IPA:
+- Store upload status (draft/internal/TestFlight/none):
+- Actual screenshot paths:
+- Pending owner actions / blockers:
+- Public release approval: NOT GRANTED by default.

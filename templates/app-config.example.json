@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "DailyBuddy", "slug": "dailybuddy", "scheme": "dailybuddy", "version": "1.0.0",
+    "orientation": "portrait", "userInterfaceStyle": "automatic",
+    "icon": "./assets/brand/icon.png",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "OWNER_CONFIRM_EXISTING_OR_NEW" },
+    "android": { "package": "OWNER_CONFIRM_EXISTING_OR_NEW", "adaptiveIcon": { "foregroundImage": "./assets/brand/adaptive-foreground.png", "backgroundColor": "#14130F", "monochromeImage": "./assets/brand/adaptive-monochrome.png" } },
+    "plugins": [
+      ["expo-splash-screen", { "image": "./assets/brand/splash-light.png", "imageWidth": 180, "backgroundColor": "#FAF7F0", "dark": { "image": "./assets/brand/splash-dark.png", "backgroundColor": "#10100E" } }],
+      ["expo-notifications", { "icon": "./assets/brand/notification-icon.png", "color": "#D4A64D" }],
+      ["react-native-google-mobile-ads", { "androidAppId": "OWNER_OR_GOOGLE_TEST_APP_ID", "iosAppId": "OWNER_OR_GOOGLE_TEST_APP_ID" }]
+    ]
+  }
+}

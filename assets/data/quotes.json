@@ -1,0 +1,1011 @@
+{
+  "app": "DailyBuddy",
+  "collection": "Daily Inspiration",
+  "version": "1.0.0",
+  "language": "en",
+  "total_quotes": 100,
+  "content_note": "A family-friendly collection of 50 original paraphrases inspired by Bhagavad Gita teachings and 50 original motivational quotes. Gita entries are paraphrases, not direct quotations or translations.",
+  "usage_note": "Keep source.type and source.reference when displaying Gita-inspired entries. Do not present paraphrases as exact scripture translations.",
+  "quotes": [
+    {
+      "id": "gita-001",
+      "text": "Put your effort into the work in front of you; do not let worry about the result control you.",
+      "category": "action",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.47",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-002",
+      "text": "Do your best with a steady mind, whether things go your way or not.",
+      "category": "balance",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.48",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-003",
+      "text": "Difficult moments come and go. Meet them with patience and courage.",
+      "category": "resilience",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.14",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-004",
+      "text": "A calm mind helps you see the next right step.",
+      "category": "mindfulness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.64",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-005",
+      "text": "Let success make you grateful and setbacks make you wiser.",
+      "category": "balance",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.48",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-006",
+      "text": "Real strength is not giving up when the path becomes difficult.",
+      "category": "courage",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.3",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-007",
+      "text": "The mind can become your best friend when you train it with care.",
+      "category": "mindfulness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.5",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-008",
+      "text": "Bring your attention back gently whenever it wanders.",
+      "category": "focus",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.26",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-009",
+      "text": "With practice and patience, the restless mind can become steadier.",
+      "category": "focus",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.35",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-010",
+      "text": "A balanced life supports a balanced mind.",
+      "category": "wellbeing",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.16–17",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-011",
+      "text": "Take action instead of waiting for perfect conditions.",
+      "category": "action",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 3.8",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-012",
+      "text": "Do useful work without becoming attached to praise or reward.",
+      "category": "action",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 3.19",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-013",
+      "text": "Your example can encourage others more than your words alone.",
+      "category": "kindness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 3.21",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-014",
+      "text": "Offer your effort with sincerity, and let go of the need to control everything.",
+      "category": "action",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 3.30",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-015",
+      "text": "When confusion rises, pause, learn, and seek understanding.",
+      "category": "learning",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 4.34",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-016",
+      "text": "Wisdom grows when you question thoughtfully and listen with respect.",
+      "category": "learning",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 4.34",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-017",
+      "text": "Knowledge can bring clarity where uncertainty once stood.",
+      "category": "learning",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 4.38",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-018",
+      "text": "Treat every honest task as a chance to grow in skill and character.",
+      "category": "growth",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.50",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-019",
+      "text": "A wise person looks beyond outward differences and recognises shared worth.",
+      "category": "respect",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 5.18",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-020",
+      "text": "Be gentle in your words, actions, and thoughts.",
+      "category": "kindness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 17.14–16",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-021",
+      "text": "Do not let anger make decisions that patience could make better.",
+      "category": "self-control",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.62–63",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-022",
+      "text": "Care for your thoughts; they influence the choices you make.",
+      "category": "mindfulness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.62–63",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-023",
+      "text": "A person of steady wisdom is not carried away by every passing emotion.",
+      "category": "balance",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.55–56",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-024",
+      "text": "Choose what is right, even when it is not the easiest choice.",
+      "category": "integrity",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 3.35",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-025",
+      "text": "Small, sincere offerings matter when they come from the heart.",
+      "category": "gratitude",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 9.26",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-026",
+      "text": "Let your daily actions become an expression of gratitude.",
+      "category": "gratitude",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 9.27",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-027",
+      "text": "Remember what matters most, and let it guide your choices.",
+      "category": "purpose",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 8.7",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-028",
+      "text": "You are capable of lifting yourself through your own effort.",
+      "category": "courage",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.5",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-029",
+      "text": "Do not compare your journey with someone else's; do your own work well.",
+      "category": "confidence",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 3.35",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-030",
+      "text": "A focused mind can turn ordinary effort into meaningful progress.",
+      "category": "focus",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.19",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-031",
+      "text": "Kindness, patience, and compassion are signs of inner strength.",
+      "category": "kindness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 12.13–14",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-032",
+      "text": "Be a source of calm rather than a cause of fear or distress.",
+      "category": "kindness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 12.15",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-033",
+      "text": "Do what needs to be done without being ruled by constant worry.",
+      "category": "balance",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 12.16",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-034",
+      "text": "Stay steady through change, and keep your values close.",
+      "category": "resilience",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 12.18–19",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-035",
+      "text": "Let go of envy; celebrate the good in others.",
+      "category": "kindness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 12.13",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-036",
+      "text": "Humility makes room for learning and growth.",
+      "category": "learning",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 13.8",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-037",
+      "text": "Self-discipline is a quiet form of freedom.",
+      "category": "self-control",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.6",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-038",
+      "text": "The best progress is built through consistent effort.",
+      "category": "growth",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.35",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-039",
+      "text": "When you lose focus, return to your purpose one step at a time.",
+      "category": "focus",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 6.26",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-040",
+      "text": "Your worth is not measured by one success or one failure.",
+      "category": "confidence",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 2.38",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-041",
+      "text": "Act with courage, but keep wisdom beside you.",
+      "category": "courage",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 18.26",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-042",
+      "text": "Use your abilities in service of something meaningful.",
+      "category": "purpose",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 18.46",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-043",
+      "text": "Every person has a path; do your best with the gifts you have.",
+      "category": "confidence",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 18.47",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-044",
+      "text": "Do not abandon a worthwhile effort just because it feels challenging.",
+      "category": "resilience",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 18.48",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-045",
+      "text": "With trust, effort, and a clear mind, face the work ahead.",
+      "category": "courage",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 18.57",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-046",
+      "text": "Listen carefully, reflect deeply, and then make your own thoughtful choice.",
+      "category": "wisdom",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 18.63",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-047",
+      "text": "Let truthfulness and self-control shape your strength.",
+      "category": "integrity",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 16.1–3",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-048",
+      "text": "A generous heart makes life richer for everyone around it.",
+      "category": "kindness",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 16.1–3",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-049",
+      "text": "Keep learning; wisdom is a light that helps you choose well.",
+      "category": "learning",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 4.38",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "gita-050",
+      "text": "When your actions are sincere, even simple work can become meaningful.",
+      "category": "purpose",
+      "source": {
+        "type": "bhagavad_gita_inspired_paraphrase",
+        "reference": "Bhagavad Gita 9.27",
+        "note": "Original, child-friendly paraphrase of a teaching; not a verbatim translation."
+      }
+    },
+    {
+      "id": "general-001",
+      "text": "A new day is a fresh chance to take one good step.",
+      "category": "motivation",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-002",
+      "text": "You do not need to do everything today; begin with what matters most.",
+      "category": "focus",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-003",
+      "text": "Small steps, repeated with care, can take you a long way.",
+      "category": "growth",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-004",
+      "text": "Be curious, be kind, and keep learning.",
+      "category": "learning",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-005",
+      "text": "Your effort today is a gift to your future self.",
+      "category": "motivation",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-006",
+      "text": "A brave beginning is better than a perfect plan that never starts.",
+      "category": "courage",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-007",
+      "text": "Mistakes are not the end of the story; they are part of learning.",
+      "category": "resilience",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-008",
+      "text": "Take a deep breath, choose your next step, and begin again.",
+      "category": "mindfulness",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-009",
+      "text": "You can be both a work in progress and someone to be proud of.",
+      "category": "confidence",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-010",
+      "text": "Make today meaningful through the way you treat people.",
+      "category": "kindness",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-011",
+      "text": "Consistency often matters more than intensity.",
+      "category": "discipline",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-012",
+      "text": "A little progress is still progress.",
+      "category": "growth",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-013",
+      "text": "Let your actions speak with honesty and care.",
+      "category": "integrity",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-014",
+      "text": "You grow every time you try something that once felt difficult.",
+      "category": "courage",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-015",
+      "text": "A kind word can make someone's whole day brighter.",
+      "category": "kindness",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-016",
+      "text": "Focus on what you can do, then do it with care.",
+      "category": "focus",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-017",
+      "text": "Your pace is allowed to be different from everyone else's.",
+      "category": "confidence",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-018",
+      "text": "Rest is part of doing your best, not the opposite of it.",
+      "category": "wellbeing",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-019",
+      "text": "Ask questions; every good learner starts with curiosity.",
+      "category": "learning",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-020",
+      "text": "Choose progress over perfection.",
+      "category": "growth",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-021",
+      "text": "A calm response can be stronger than a quick reaction.",
+      "category": "self-control",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-022",
+      "text": "Be proud of the effort no one else gets to see.",
+      "category": "confidence",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-023",
+      "text": "Make room for joy in the ordinary moments.",
+      "category": "gratitude",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-024",
+      "text": "The way you begin again matters more than the way you stumbled.",
+      "category": "resilience",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-025",
+      "text": "Listen to understand, not just to reply.",
+      "category": "kindness",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-026",
+      "text": "Your attention is valuable; give it to what matters.",
+      "category": "focus",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-027",
+      "text": "A thoughtful choice today can create a better tomorrow.",
+      "category": "wisdom",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-028",
+      "text": "Keep your promises to yourself, one small promise at a time.",
+      "category": "discipline",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-029",
+      "text": "You can learn something useful from almost every experience.",
+      "category": "learning",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-030",
+      "text": "Be patient with the process and responsible for your effort.",
+      "category": "resilience",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-031",
+      "text": "Courage can be as simple as asking for help.",
+      "category": "courage",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-032",
+      "text": "Celebrate someone else's success; kindness has room for everyone.",
+      "category": "kindness",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-033",
+      "text": "A good day is built from good choices, not perfect circumstances.",
+      "category": "motivation",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-034",
+      "text": "When a task feels large, make the first step small.",
+      "category": "focus",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-035",
+      "text": "Treat yourself with the same patience you offer a friend.",
+      "category": "wellbeing",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-036",
+      "text": "Honesty builds trust, one choice at a time.",
+      "category": "integrity",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-037",
+      "text": "Do what you can today, and leave space to grow tomorrow.",
+      "category": "balance",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-038",
+      "text": "Your ideas become stronger when you give them practice.",
+      "category": "growth",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-039",
+      "text": "Every sunrise is a reminder that you can start fresh.",
+      "category": "motivation",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-040",
+      "text": "Be someone who brings encouragement into the room.",
+      "category": "kindness",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-041",
+      "text": "The strongest habits are built one ordinary day at a time.",
+      "category": "discipline",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-042",
+      "text": "You are allowed to pause, think, and choose a better direction.",
+      "category": "mindfulness",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-043",
+      "text": "A setback can teach you a route you had not noticed before.",
+      "category": "resilience",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-044",
+      "text": "Use your talents to make something better for others.",
+      "category": "purpose",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-045",
+      "text": "Stay open to new ideas and grounded in your values.",
+      "category": "wisdom",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-046",
+      "text": "Do not wait to feel ready; prepare, then take the first step.",
+      "category": "courage",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-047",
+      "text": "Gratitude helps you notice the good that is already here.",
+      "category": "gratitude",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-048",
+      "text": "Speak to yourself with encouragement, especially on hard days.",
+      "category": "confidence",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-049",
+      "text": "Give your best attention to the person or task in front of you.",
+      "category": "focus",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    },
+    {
+      "id": "general-050",
+      "text": "A meaningful life is shaped by many small acts of care.",
+      "category": "purpose",
+      "source": {
+        "type": "original_motivational_quote",
+        "reference": null,
+        "note": "Original wording created for DailyBuddy."
+      }
+    }
+  ]
+}
