@@ -8,7 +8,8 @@
       "distribution": "internal",
       "environment": "development",
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "development"
+        "EXPO_PUBLIC_APP_ENV": "development",
+        "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://varjiis.com/privacy-policy-dailybuddy/"
       },
       "android": {
         "buildType": "apk"
@@ -18,7 +19,8 @@
       "distribution": "internal",
       "environment": "preview",
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "preview"
+        "EXPO_PUBLIC_APP_ENV": "preview",
+        "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://varjiis.com/privacy-policy-dailybuddy/"
       },
       "android": {
         "buildType": "apk"
@@ -28,7 +30,12 @@
       "environment": "production",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "production"
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_ADMOB_ANDROID_APP_ID": "ca-app-pub-3179901809084964~2542308284",
+        "EXPO_PUBLIC_ADMOB_IOS_APP_ID": "ca-app-pub-3179901809084964~4651973015",
+        "EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID": "ca-app-pub-3179901809084964/1085309275",
+        "EXPO_PUBLIC_ADMOB_IOS_BANNER_ID": "ca-app-pub-3179901809084964/7243970621",
+        "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://varjiis.com/privacy-policy-dailybuddy/"
       },
       "android": {
         "buildType": "app-bundle"

@@ -1,8 +1,12 @@
 import { Linking } from 'react-native';
 
+export const DEFAULT_PRIVACY_POLICY_URL =
+  'https://varjiis.com/privacy-policy-dailybuddy/';
+
 export function getPrivacyPolicyUrl(): string | null {
-  const url = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL?.trim();
-  if (!url || !url.startsWith('https://')) {
+  const raw = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL?.trim();
+  const url = raw || DEFAULT_PRIVACY_POLICY_URL;
+  if (!url.startsWith('https://')) {
     return null;
   }
   return url;

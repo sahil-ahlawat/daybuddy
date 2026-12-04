@@ -29,7 +29,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     if (!process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID) {
       missing.push('EXPO_PUBLIC_ADMOB_IOS_BANNER_ID');
     }
-    if (!process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL) {
+    const privacyUrl =
+      process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL ||
+      'https://varjiis.com/privacy-policy-dailybuddy/';
+    if (!privacyUrl.startsWith('https://')) {
       missing.push('EXPO_PUBLIC_PRIVACY_POLICY_URL');
     }
     if (missing.length > 0) {

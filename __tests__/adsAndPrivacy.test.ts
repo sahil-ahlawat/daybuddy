@@ -10,6 +10,7 @@ import {
   resetAdsForTests,
   resolveBannerAdUnitId,
 } from '../src/services/ads';
+import { getPrivacyPolicyUrl } from '../src/services/links';
 
 describe('AdMob consent, NPA configuration & fail-closed gating (T20, T21)', () => {
   beforeEach(() => {
@@ -60,5 +61,9 @@ describe('AdMob consent, NPA configuration & fail-closed gating (T20, T21)', () 
     const res = await openAdPrivacyOptions();
     expect(AdsConsent.showPrivacyOptionsForm).toHaveBeenCalledTimes(1);
     expect(res.privacyOptionsRequired).toBe(true);
+  });
+
+  test('resolves verified HTTPS privacy policy URL', () => {
+    expect(getPrivacyPolicyUrl()).toBe('https://varjiis.com/privacy-policy-dailybuddy/');
   });
 });
