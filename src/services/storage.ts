@@ -6,13 +6,15 @@ import {
   Completion,
   NotificationLedger,
   PersistedState,
+  ScreenLockConfig,
   Settings,
   Task,
   ThemePreference,
 } from '../domain/types';
 
-export const STORAGE_KEY = 'dailybuddy:v1';
-export const CORRUPT_BACKUP_KEY = 'dailybuddy:v1:corrupt_backup';
+export const STORAGE_KEY = 'daybuddy:v1';
+export const LEGACY_STORAGE_KEY = 'dailybuddy:v1';
+export const CORRUPT_BACKUP_KEY = 'daybuddy:v1:corrupt_backup';
 
 export function createEmptyLedger(): NotificationLedger {
   return {
@@ -32,11 +34,20 @@ export function createDefaultSettings(): Settings {
   };
 }
 
+export function createDefaultScreenLock(): ScreenLockConfig {
+  return {
+    enabled: false,
+    pinHash: null,
+    salt: null,
+  };
+}
+
 export function createInitialState(now: Date = new Date()): PersistedState {
   const settings = createDefaultSettings();
   return {
     schemaVersion: 1,
     settings,
+    screenLock: createDefaultScreenLock(),
     tasks: [],
     completions: [],
     quotePlan: reconcileQuotePlan(null, now, settings.wakeTime),
@@ -176,9 +187,28 @@ export function migrateAndValidateState(
     settings.wakeTime,
   );
 
+  const rawLock =
+    obj.screenLock && typeof obj.screenLock === 'object'
+      ? (obj.screenLock as Record<string, unknown>)
+      : null;
+  const pinHash =
+    rawLock && typeof rawLock.pinHash === 'string' && rawLock.pinHash.length > 0
+      ? rawLock.pinHash
+      : null;
+  const salt =
+    rawLock && typeof rawLock.salt === 'string' && rawLock.salt.length > 0
+      ? rawLock.salt
+      : null;
+  const screenLock: ScreenLockConfig = {
+    enabled: Boolean(rawLock?.enabled && pinHash && salt),
+    pinHash,
+    salt,
+  };
+
   return {
     schemaVersion: 1,
     settings,
+    screenLock,
     tasks: pruned.tasks,
     completions: pruned.completions,
     quotePlan,
@@ -199,7 +229,15 @@ export function enqueueStorageWrite(task: () => Promise<void>): Promise<void> {
 export async function loadPersistedState(now: Date = new Date()): Promise<LoadStateResult> {
   // Wait for any pending write in-flight before reading.
   await writeQueue;
-  const raw = await AsyncStorage.getItem(STORAGE_KEY);
+  let raw = await AsyncStorage.getItem(STORAGE_KEY);
+  let migratedFromLegacy = false;
+  if (raw === null) {
+    const legacyRaw = await AsyncStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacyRaw !== null) {
+      raw = legacyRaw;
+      migratedFromLegacy = true;
+    }
+  }
   if (raw === null) {
     const initial = createInitialState(now);
     return { status: 'fresh', state: initial };
@@ -221,6 +259,11 @@ export async function loadPersistedState(now: Date = new Date()): Promise<LoadSt
         errorMessage: 'Saved planner data appears invalid or unsupported.',
         backupSaved,
       };
+    }
+    if (migratedFromLegacy) {
+      await enqueueStorageWrite(async () => {
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(validated));
+      });
     }
     return { status: 'loaded', state: validated };
   } catch {

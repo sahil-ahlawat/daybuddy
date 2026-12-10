@@ -1,27 +1,31 @@
-# DailyBuddy
+# DayBuddy
 
 A clean, offline-first daily task planner built with React Native, Expo (SDK 57), and TypeScript.
 
 > **Tagline:** A little plan. A better day.
 
 ## Features
-- **Offline-first local storage:** All tasks, completions, settings, quote state, and notification ledger live locally on the device under a single versioned `AsyncStorage` envelope (`dailybuddy:v1`), with serialized writes and corrupt-data backup/recovery. No backend, accounts, or external database.
+- **Offline-first local storage:** All tasks, completions, settings, quote state, PIN lock config, and notification ledger live locally on the device under a single versioned `AsyncStorage` envelope (`daybuddy:v1`, automatically migrating any legacy `dailybuddy:v1` data), with serialized writes and corrupt-data backup/recovery. No backend, accounts, or external database.
 - **Today's plan:** Greeting based on device local hour, localized date, daily quote card, `N of M done` progress pill computed from today's occurrences, time-sorted incomplete tasks above completed tasks, overdue indicators, and accessible completion/editing controls.
+- **Productivity Stats:** Dedicated Stats page showing a 0–100 Productivity Score, period-over-period delta, current streak, and an interactive progress graph over time (7D / 30D / 90D) computed from historical daily set tasks.
+- **Optional 4-digit PIN screen lock:** Optional SHA-256 salted 4-digit PIN lock configured in Settings, automatically locking on launch and background return.
+- **Siri & Google Assistant task reminders:** Natural-language parser and deep links (`daybuddy://add-task`) plus native iOS AppIntents (`DayBuddyAppIntents.swift`) and Android App Actions (`shortcuts.xml`) for hands-free task creation (e.g. `"Set a task reminder for 2 pm"`).
 - **Recurrence options:** One-time (`Never`), `Every day`, `Weekdays`, `Weekends`, `Every week` (selectable weekday), and `Custom` (Mon–Sun multi-select). One-time tasks do not roll over to tomorrow; repeating tasks appear on matching local dates on or after their start date and are manageable in **Settings → Manage repeating tasks**.
-- **Local notifications:** OS-scheduled local reminders via `expo-notifications` (`dailybuddy-tasks` and `dailybuddy-morning` Android channels), 60-slot OS pending budget with nearest-due priority, crash-resilient ledger reconciliation, and early-completion exception handling for recurring tasks.
+- **Local notifications & deep linking:** OS-scheduled local reminders via `expo-notifications` (`daybuddy-tasks` and `daybuddy-morning` HIGH-importance Android channels + `SCHEDULE_EXACT_ALARM`), 60-slot OS pending budget with nearest-due priority, crash-resilient ledger reconciliation, early-completion exception handling, and scroll-to-target notification deep linking.
 - **Daily inspiration & morning plan:** Configurable morning planning reminder (07:00 default) backed by 7 weekly slots rotating deterministically through all 100 entries in `assets/data/quotes.json` (50 Bhagavad Gita-inspired paraphrases and 50 original motivational quotes).
-- **Themes:** Light, Dark, and Follow device (`system`).
-- **Privacy-respecting footer ad:** One anchored adaptive banner (`react-native-google-mobile-ads`) on Home only, hidden when sheets or keyboard are open, gated by Google UMP consent, non-personalized by default, and collapsed cleanly when offline or failed.
+- **Themes & Splash:** Light, Dark, and Follow device (`system`), plus a smooth branded DayBuddy splash screen reveal.
+- **Privacy-respecting footer ad:** One anchored adaptive banner (`react-native-google-mobile-ads`) on Home only, hidden when sheets, lock screen, Stats, or keyboard are open, gated by Google UMP consent, non-personalized by default, and collapsed cleanly when offline or failed.
 
 ## Project Structure
-- `App.tsx` — Root safe-area container, Home layout, lifecycle refresh, and sheet orchestration.
-- `src/domain/` — Pure TypeScript logic (`types.ts`, `calendar.ts`, `recurrence.ts`, `quotes.ts`, `notificationPlanner.ts`).
-- `src/services/` — Persistence (`storage.ts`), OS notifications (`notifications.ts`), AdMob/UMP (`ads.ts`), and external URLs (`links.ts`).
-- `src/hooks/usePlanner.ts` — Planner state, AppState/midnight/timezone sync, notification tap handling.
-- `src/components/` — `QuoteCard.tsx`, `TaskRow.tsx`, `TaskSheet.tsx`, `SettingsSheet.tsx`, `AdFooter.tsx`.
+- `App.tsx` — Root safe-area container, Home/Stats views, PIN lock & splash orchestration, and notification/URL deep-link routing.
+- `src/domain/` — Pure TypeScript logic (`types.ts`, `calendar.ts`, `recurrence.ts`, `quotes.ts`, `notificationPlanner.ts`, `stats.ts`, `voiceCommand.ts`).
+- `src/services/` — Persistence (`storage.ts`), OS notifications (`notifications.ts`), PIN hashing (`screenLock.ts`), AdMob/UMP (`ads.ts`), and external URLs (`links.ts`).
+- `src/hooks/usePlanner.ts` — Planner state, AppState/midnight/timezone sync, screen lock, voice deep links, and notification tap handling.
+- `src/components/` — `QuoteCard.tsx`, `TaskRow.tsx`, `TaskSheet.tsx`, `SettingsSheet.tsx`, `StatsView.tsx`, `PinLockScreen.tsx`, `SplashOverlay.tsx`, `AdFooter.tsx`.
+- `plugins/withVoiceAssistant.js` — Expo config plugin generating iOS Siri `AppIntents` and Android Google Assistant `shortcuts.xml`.
 - `src/theme.ts` — Verified light/dark color tokens, spacing, and radii.
 - `assets/brand/` & `assets/data/quotes.json` — Brand artwork and unmodified 100-quote dataset.
-- `app.config.ts` & `eas.json` — Managed Expo CNG configuration and EAS Free build/submit profiles.
+- `app.config.js` & `eas.json` — Managed Expo CNG configuration and EAS Free build/submit profiles.
 - `__tests__/` — Unit and React Native Testing Library suites.
 
 ## Prerequisites & Setup
@@ -58,7 +62,7 @@ npm ci
    npx eas-cli@latest build --platform android --profile development
    npx eas-cli@latest build --platform ios --profile development
    ```
-3. Configure production EAS environment variables (`EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`, `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`, `EXPO_PUBLIC_PRIVACY_POLICY_URL`, `EXPO_PUBLIC_SUPPORT_URL`, `EXPO_PUBLIC_EXPO_PROJECT_ID`, and confirmed identifiers). `app.config.ts` refuses production builds if any required AdMob ID or Privacy Policy URL is missing.
+3. Configure production EAS environment variables (`EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`, `EXPO_PUBLIC_ADMOB_IOS_BANNER_ID`, `EXPO_PUBLIC_PRIVACY_POLICY_URL`, `EXPO_PUBLIC_SUPPORT_URL`, `EXPO_PUBLIC_EXPO_PROJECT_ID`, and confirmed identifiers). `app.config.js` refuses production builds if any required AdMob ID or Privacy Policy URL is missing.
 4. Prepare signed production AAB and IPA builds on the Expo Free plan:
    ```bash
    npx eas-cli@latest build --platform android --profile production

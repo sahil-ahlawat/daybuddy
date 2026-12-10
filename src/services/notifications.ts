@@ -47,13 +47,20 @@ interface StoredPayload extends NotificationPayloadData {
 
 function isOwnedPayload(data: unknown): data is StoredPayload {
   if (!data || typeof data !== 'object') return false;
-  return (data as Record<string, unknown>).owner === 'dailybuddy';
+  const owner = (data as Record<string, unknown>).owner;
+  return owner === 'daybuddy' || owner === 'dailybuddy';
 }
 
 function mapPermissionStatus(
   res: Notifications.NotificationPermissionsStatus,
 ): NotificationPermissionSummary {
-  if (res.granted) {
+  const iosStatus = res.ios?.status;
+  const iosAllowed =
+    iosStatus !== undefined &&
+    (iosStatus === Notifications.IosAuthorizationStatus?.AUTHORIZED ||
+      iosStatus === Notifications.IosAuthorizationStatus?.PROVISIONAL ||
+      iosStatus === Notifications.IosAuthorizationStatus?.EPHEMERAL);
+  if (res.granted || iosAllowed) {
     return { status: 'granted', canAskAgain: res.canAskAgain };
   }
   if (res.status === Notifications.PermissionStatus.UNDETERMINED) {
@@ -67,7 +74,7 @@ export async function ensureNotificationChannels(): Promise<void> {
 
   await Notifications.setNotificationChannelAsync(ANDROID_TASK_CHANNEL_ID, {
     name: 'Task reminders',
-    description: 'Scheduled local reminders for your DailyBuddy tasks',
+    description: 'Scheduled local reminders for your DayBuddy tasks',
     importance: Notifications.AndroidImportance.HIGH,
     sound: 'default',
     enableVibrate: true,
@@ -75,10 +82,12 @@ export async function ensureNotificationChannels(): Promise<void> {
   });
 
   await Notifications.setNotificationChannelAsync(ANDROID_MORNING_CHANNEL_ID, {
-    name: 'Morning plan',
-    description: 'Daily morning planning reminder and inspiration',
-    importance: Notifications.AndroidImportance.DEFAULT,
+    name: 'Morning wake-up & quote',
+    description: 'Daily morning planning reminder and inspiration quote',
+    importance: Notifications.AndroidImportance.HIGH,
     sound: 'default',
+    enableVibrate: true,
+    vibrationPattern: [0, 200, 120, 200],
   });
 }
 
@@ -93,7 +102,13 @@ export async function getNotificationPermissionSummary(): Promise<NotificationPe
 
 export async function requestNotificationPermission(): Promise<NotificationPermissionSummary> {
   await ensureNotificationChannels();
-  const res = await Notifications.requestPermissionsAsync();
+  const res = await Notifications.requestPermissionsAsync({
+    ios: {
+      allowAlert: true,
+      allowBadge: false,
+      allowSound: true,
+    },
+  });
   return mapPermissionStatus(res);
 }
 
@@ -227,6 +242,7 @@ export function reconcileNotifications(params: {
       if (records[item.logicalKey]) continue;
       try {
         const osIdentifier = await Notifications.scheduleNotificationAsync({
+          identifier: item.logicalKey,
           content: {
             title: item.title,
             body: item.body,
@@ -287,31 +303,37 @@ export function cancelAllOwnedNotifications(): Promise<void> {
   });
 }
 
-export async function scheduleDevTestNotification(): Promise<boolean> {
-  if (!__DEV__) return false;
-  const permission = await getNotificationPermissionSummary();
+export async function scheduleTestNotification(): Promise<boolean> {
+  let permission = await getNotificationPermissionSummary();
+  if (permission.status === 'undetermined') {
+    permission = await requestNotificationPermission();
+  }
   if (permission.status !== 'granted') return false;
   await ensureNotificationChannels();
   await Notifications.scheduleNotificationAsync({
+    identifier: 'daybuddy:test',
     content: {
-      title: 'DailyBuddy · Test reminder',
-      body: 'Local notifications are working on this device.',
+      title: 'DayBuddy · Test reminder',
+      body: 'Local notifications and deep links are working on this device.',
       sound: 'default',
       data: {
-        owner: 'dailybuddy',
-        logicalKey: 'dev:test',
-        kind: 'task_once',
+        owner: 'daybuddy',
+        logicalKey: 'daybuddy:test',
+        kind: 'morning',
+        url: 'daybuddy://morning',
       },
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 5,
       repeats: false,
-      ...(Platform.OS === 'android' ? { channelId: ANDROID_TASK_CHANNEL_ID } : {}),
+      ...(Platform.OS === 'android' ? { channelId: ANDROID_MORNING_CHANNEL_ID } : {}),
     },
   });
   return true;
 }
+
+export const scheduleDevTestNotification = scheduleTestNotification;
 
 export interface ParsedNotificationTap {
   dedupeKey: string;

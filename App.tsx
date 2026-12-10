@@ -3,9 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppState,
+  BackHandler,
   Keyboard,
   Pressable,
   ScrollView,
@@ -17,13 +18,16 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AdFooter } from './src/components/AdFooter';
+import { PinLockScreen } from './src/components/PinLockScreen';
 import { QuoteCard } from './src/components/QuoteCard';
 import { SettingsSheet } from './src/components/SettingsSheet';
+import { SplashOverlay } from './src/components/SplashOverlay';
+import { StatsView } from './src/components/StatsView';
 import { TaskRow } from './src/components/TaskRow';
-import { TaskSheet } from './src/components/TaskSheet';
+import { TaskDraftInput, TaskSheet } from './src/components/TaskSheet';
 import { formatHeaderDate, getGreeting } from './src/domain/calendar';
 import { Task, TodayTaskItem } from './src/domain/types';
-import { usePlanner } from './src/hooks/usePlanner';
+import { PlannerNavigationEvent, usePlanner } from './src/hooks/usePlanner';
 import {
   AdsStateSummary,
   initializeAdsWithConsent,
@@ -33,16 +37,62 @@ import { RADII, resolveTheme, SPACING } from './src/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
-function DailyBuddyHome() {
+function DayBuddyHome() {
   const systemScheme = useColorScheme();
   const { width: windowWidth } = useWindowDimensions();
-  const planner = usePlanner();
-  const { isDark, colors } = resolveTheme(planner.state.settings.theme, systemScheme);
 
+  const [activeView, setActiveView] = useState<'home' | 'stats'>('home');
   const [taskSheetVisible, setTaskSheetVisible] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [draftTaskInput, setDraftTaskInput] = useState<TaskDraftInput | null>(null);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  const scrollViewRef = useRef<ScrollView | null>(null);
+  const taskListYRef = useRef(0);
+  const taskYPositionsRef = useRef<Record<string, number>>({});
+
+  const handleNavigationEvent = useCallback((event: PlannerNavigationEvent) => {
+    setSettingsVisible(false);
+
+    if (event.kind === 'stats') {
+      setTaskSheetVisible(false);
+      setActiveView('stats');
+      return;
+    }
+
+    setActiveView('home');
+
+    if (event.kind === 'open_add_task') {
+      setEditingTask(null);
+      setDraftTaskInput(event.draft);
+      setTaskSheetVisible(true);
+      return;
+    }
+
+    setTaskSheetVisible(false);
+
+    if (event.kind === 'morning') {
+      setTimeout(() => {
+        scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+      }, 80);
+      return;
+    }
+
+    if (event.kind === 'task') {
+      const targetId = event.taskId;
+      setTimeout(() => {
+        const rowY = taskYPositionsRef.current[targetId];
+        if (typeof rowY === 'number') {
+          const targetY = Math.max(0, taskListYRef.current + rowY - 24);
+          scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
+        }
+      }, 100);
+    }
+  }, []);
+
+  const planner = usePlanner(handleNavigationEvent);
+  const { isDark, colors } = resolveTheme(planner.state.settings.theme, systemScheme);
 
   const [adsState, setAdsState] = useState<AdsStateSummary>({
     initialized: false,
@@ -60,6 +110,16 @@ function DailyBuddyHome() {
       void SplashScreen.hideAsync().catch(() => {});
     }
   }, [planner.hydrated]);
+
+  // Android hardware back returns from Stats to Today view
+  useEffect(() => {
+    if (activeView !== 'stats') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setActiveView('home');
+      return true;
+    });
+    return () => sub.remove();
+  }, [activeView]);
 
   useEffect(() => {
     const showSub = Keyboard.addListener('keyboardDidShow', () =>
@@ -107,12 +167,14 @@ function DailyBuddyHome() {
 
   const openCreateTask = () => {
     setEditingTask(null);
+    setDraftTaskInput(null);
     setTaskSheetVisible(true);
   };
 
   const openEditTask = (item: TodayTaskItem | Task) => {
     const task = 'task' in item ? item.task : item;
     setEditingTask(task);
+    setDraftTaskInput(null);
     setTaskSheetVisible(true);
   };
 
@@ -137,6 +199,7 @@ function DailyBuddyHome() {
         style={[styles.safeArea, { backgroundColor: colors.background }]}
       >
         <StatusBar style={isDark ? 'light' : 'dark'} />
+        <SplashOverlay hydrated={false} colors={colors} />
       </SafeAreaView>
     );
   }
@@ -214,50 +277,79 @@ function DailyBuddyHome() {
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingHorizontal: horizontalPadding },
-        ]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.contentColumn}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.headerTextWrap}>
-              <Text
-                style={[styles.greeting, { color: colors.text }]}
-                accessibilityRole="header"
-                testID="home-greeting"
-              >
-                {greeting}
-              </Text>
-              <Text
-                style={[styles.dateText, { color: colors.secondary }]}
-                testID="home-date"
-              >
-                {dateLabel}
-              </Text>
-            </View>
+      {activeView === 'stats' ? (
+        <StatsView
+          tasks={planner.state.tasks}
+          completions={planner.state.completions}
+          now={planner.now}
+          todayKey={planner.todayKey}
+          colors={colors}
+          onBack={() => setActiveView('home')}
+        />
+      ) : (
+        <ScrollView
+          ref={scrollViewRef}
+          style={styles.scroll}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingHorizontal: horizontalPadding },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.contentColumn}>
+            {/* Header */}
+            <View style={styles.header}>
+              <View style={styles.headerTextWrap}>
+                <Text
+                  style={[styles.greeting, { color: colors.text }]}
+                  accessibilityRole="header"
+                  testID="home-greeting"
+                >
+                  {greeting}
+                </Text>
+                <Text
+                  style={[styles.dateText, { color: colors.secondary }]}
+                  testID="home-date"
+                >
+                  {dateLabel}
+                </Text>
+              </View>
 
-            <Pressable
-              onPress={() => setSettingsVisible(true)}
-              style={[
-                styles.settingsButton,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Settings"
-              testID="open-settings-button"
-            >
-              <Ionicons name="settings-outline" size={22} color={colors.text} />
-            </Pressable>
-          </View>
+              <View style={styles.headerActions}>
+                <Pressable
+                  onPress={() => setActiveView('stats')}
+                  style={[
+                    styles.settingsButton,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Productivity stats"
+                  testID="open-stats-button"
+                >
+                  <Ionicons name="bar-chart-outline" size={21} color={colors.gold} />
+                </Pressable>
+
+                <Pressable
+                  onPress={() => setSettingsVisible(true)}
+                  style={[
+                    styles.settingsButton,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Settings"
+                  testID="open-settings-button"
+                >
+                  <Ionicons name="settings-outline" size={22} color={colors.text} />
+                </Pressable>
+              </View>
+            </View>
 
           {/* Non-blocking first-launch notification rationale */}
           {planner.showPermissionRationale ? (
@@ -365,7 +457,12 @@ function DailyBuddyHome() {
           ) : null}
 
           {/* Daily Inspiration Quote Card */}
-          <QuoteCard quote={planner.activeQuote} isDark={isDark} colors={colors} />
+          <QuoteCard
+            quote={planner.activeQuote}
+            isDark={isDark}
+            colors={colors}
+            highlighted={planner.highlightedMorningQuote}
+          />
 
           {/* Today's Plan Section Header */}
           <View style={styles.planHeader}>
@@ -423,17 +520,29 @@ function DailyBuddyHome() {
               </Text>
             </View>
           ) : (
-            <View style={styles.taskList} testID="today-task-list">
+            <View
+              style={styles.taskList}
+              testID="today-task-list"
+              onLayout={(e) => {
+                taskListYRef.current = e.nativeEvent.layout.y;
+              }}
+            >
               {planner.todayItems.map((item) => (
-                <TaskRow
+                <View
                   key={item.occurrenceId}
-                  item={item}
-                  colors={colors}
-                  highlighted={planner.highlightedTaskId === item.task.id}
-                  hasOverflowWarning={planner.overflowTaskIds.has(item.task.id)}
-                  onToggleComplete={(id) => void planner.toggleCompletion(id)}
-                  onPressEdit={openEditTask}
-                />
+                  onLayout={(e) => {
+                    taskYPositionsRef.current[item.task.id] = e.nativeEvent.layout.y;
+                  }}
+                >
+                  <TaskRow
+                    item={item}
+                    colors={colors}
+                    highlighted={planner.highlightedTaskId === item.task.id}
+                    hasOverflowWarning={planner.overflowTaskIds.has(item.task.id)}
+                    onToggleComplete={(id) => void planner.toggleCompletion(id)}
+                    onPressEdit={openEditTask}
+                  />
+                </View>
               ))}
             </View>
           )}
@@ -460,10 +569,17 @@ function DailyBuddyHome() {
           </Pressable>
         </View>
       </ScrollView>
+      )}
 
       <AdFooter
         adsState={adsState}
-        hidden={taskSheetVisible || settingsVisible || keyboardVisible}
+        hidden={
+          taskSheetVisible ||
+          settingsVisible ||
+          keyboardVisible ||
+          planner.isLocked ||
+          activeView !== 'home'
+        }
         colors={colors}
       />
 
@@ -471,12 +587,14 @@ function DailyBuddyHome() {
         visible={taskSheetVisible}
         mode={editingTask ? 'edit' : 'create'}
         initialTask={editingTask}
+        draftInput={draftTaskInput}
         now={planner.now}
         isDark={isDark}
         colors={colors}
         onClose={() => {
           setTaskSheetVisible(false);
           setEditingTask(null);
+          setDraftTaskInput(null);
         }}
         onSave={async (input) => {
           if (editingTask) {
@@ -492,7 +610,9 @@ function DailyBuddyHome() {
       <SettingsSheet
         visible={settingsVisible}
         settings={planner.state.settings}
+        screenLockEnabled={planner.screenLockEnabled}
         permissionStatus={planner.permissionStatus}
+        pendingNotificationCount={planner.pendingNotificationCount}
         recurringTasks={planner.allRecurringTasks}
         overflowTaskIds={planner.overflowTaskIds}
         nearBudgetWarning={planner.nearBudgetWarning}
@@ -505,6 +625,11 @@ function DailyBuddyHome() {
         onChangeWakeTime={planner.setWakeTime}
         onEnableNotifications={planner.enableNotifications}
         onOpenSystemSettings={planner.openSystemSettings}
+        onOpenExactAlarmSettings={planner.openExactAlarmSettings}
+        onVerifyCurrentPin={planner.verifyPin}
+        onEnablePinLock={planner.enablePinLock}
+        onDisablePinLock={planner.disablePinLock}
+        onRunVoiceCommand={planner.runVoiceCommand}
         onOpenPrivacyOptions={handleOpenPrivacyOptions}
         onEditRecurringTask={(task) => {
           setSettingsVisible(false);
@@ -512,6 +637,12 @@ function DailyBuddyHome() {
         }}
         onResetAllData={planner.resetAllData}
       />
+
+      {planner.isLocked ? (
+        <PinLockScreen colors={colors} onVerifyPin={planner.unlockWithPin} />
+      ) : null}
+
+      <SplashOverlay hydrated={planner.hydrated} colors={colors} />
     </SafeAreaView>
   );
 }
@@ -519,7 +650,7 @@ function DailyBuddyHome() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <DailyBuddyHome />
+      <DayBuddyHome />
     </SafeAreaProvider>
   );
 }
@@ -549,6 +680,11 @@ const styles = StyleSheet.create({
   headerTextWrap: {
     flex: 1,
     gap: 6,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
   },
   greeting: {
     fontSize: 30,

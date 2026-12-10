@@ -1,11 +1,8 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import MobileAds, {
-  AdsConsent,
-  AdsConsentDebugGeography,
-  AdsConsentPrivacyOptionsRequirementStatus,
-  MaxAdContentRating,
-  TestIds,
-} from 'react-native-google-mobile-ads';
+import type * as GoogleMobileAdsTypes from 'react-native-google-mobile-ads';
+
+type GoogleMobileAdsModule = typeof GoogleMobileAdsTypes;
 
 export interface AdsStateSummary {
   initialized: boolean;
@@ -16,9 +13,30 @@ export interface AdsStateSummary {
 
 const APP_ENV = process.env.EXPO_PUBLIC_APP_ENV ?? (__DEV__ ? 'development' : 'preview');
 
+export function isExpoGo(): boolean {
+  return Constants.appOwnership === 'expo';
+}
+
+export function getGoogleMobileAdsModule(): GoogleMobileAdsModule | null {
+  if (isExpoGo()) {
+    return null;
+  }
+  try {
+    // Lazy-require so Expo Go (which lacks the native AdMob binary) never evaluates the module.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('react-native-google-mobile-ads') as GoogleMobileAdsModule;
+  } catch {
+    return null;
+  }
+}
+
 export function resolveBannerAdUnitId(): string | null {
+  const ads = getGoogleMobileAdsModule();
+  if (!ads) {
+    return null;
+  }
   if (__DEV__ || APP_ENV !== 'production') {
-    return TestIds.BANNER;
+    return ads.TestIds.BANNER;
   }
   const prodId = Platform.select({
     android: process.env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID,
@@ -35,14 +53,15 @@ let sdkInitialized = false;
 let initInFlight: Promise<AdsStateSummary> | null = null;
 
 export async function initializeAdsWithConsent(options?: {
-  debugGeography?: AdsConsentDebugGeography;
+  debugGeography?: GoogleMobileAdsTypes.AdsConsentDebugGeography;
   testDeviceIdentifiers?: string[];
 }): Promise<AdsStateSummary> {
   if (initInFlight) return initInFlight;
 
   initInFlight = (async () => {
+    const ads = getGoogleMobileAdsModule();
     const bannerUnitId = resolveBannerAdUnitId();
-    if (!bannerUnitId) {
+    if (!ads || !bannerUnitId) {
       return {
         initialized: false,
         canRequestAds: false,
@@ -52,6 +71,13 @@ export async function initializeAdsWithConsent(options?: {
     }
 
     try {
+      const {
+        default: MobileAds,
+        AdsConsent,
+        AdsConsentPrivacyOptionsRequirementStatus,
+        MaxAdContentRating,
+      } = ads;
+
       const consentOptions =
         __DEV__ && options?.debugGeography !== undefined
           ? {
@@ -108,7 +134,20 @@ export async function openAdPrivacyOptions(): Promise<{
   canRequestAds: boolean;
   privacyOptionsRequired: boolean;
 }> {
+  const ads = getGoogleMobileAdsModule();
+  if (!ads) {
+    return {
+      canRequestAds: false,
+      privacyOptionsRequired: false,
+    };
+  }
   try {
+    const {
+      default: MobileAds,
+      AdsConsent,
+      AdsConsentPrivacyOptionsRequirementStatus,
+      MaxAdContentRating,
+    } = ads;
     const info = await AdsConsent.showPrivacyOptionsForm();
     const privacyOptionsRequired =
       info.privacyOptionsRequirementStatus ===

@@ -13,9 +13,10 @@ interface QuoteCardProps {
   quote: QuoteEntry;
   isDark: boolean;
   colors: ThemeColors;
+  highlighted?: boolean;
 }
 
-export function QuoteCard({ quote, isDark, colors }: QuoteCardProps) {
+export function QuoteCard({ quote, isDark, colors, highlighted = false }: QuoteCardProps) {
   const attribution = formatQuoteAttribution(quote);
 
   return (
@@ -23,7 +24,14 @@ export function QuoteCard({ quote, isDark, colors }: QuoteCardProps) {
       colors={[colors.quoteStart, colors.quoteEnd]}
       start={{ x: 0.1, y: 0 }}
       end={{ x: 0.95, y: 1 }}
-      style={[styles.card, { borderColor: colors.border }]}
+      style={[
+        styles.card,
+        {
+          borderColor: highlighted ? colors.gold : colors.border,
+          borderWidth: highlighted ? 1.5 : 1,
+        },
+      ]}
+      testID="daily-quote-card"
       accessible
       accessibilityLabel={`Daily inspiration. A little plan. A better day. ${quote.text}. ${attribution}`}
     >

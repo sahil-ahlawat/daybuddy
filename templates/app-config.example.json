@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "DailyBuddy", "slug": "dailybuddy", "scheme": "dailybuddy", "version": "1.0.0",
+    "name": "DayBuddy", "slug": "daybuddy", "scheme": "daybuddy", "version": "1.0.0",
     "orientation": "portrait", "userInterfaceStyle": "automatic",
     "icon": "./assets/brand/icon.png",
     "ios": { "supportsTablet": false, "bundleIdentifier": "OWNER_CONFIRM_EXISTING_OR_NEW" },

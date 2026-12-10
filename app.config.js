@@ -1,9 +1,13 @@
-import type { ConfigContext, ExpoConfig } from 'expo/config';
+// @ts-check
 
 const GOOGLE_TEST_ANDROID_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
 const GOOGLE_TEST_IOS_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
 
-export default ({ config }: ConfigContext): ExpoConfig => {
+/**
+ * @param {import('expo/config').ConfigContext} context
+ * @returns {import('expo/config').ExpoConfig}
+ */
+module.exports = ({ config }) => {
   const isProduction =
     process.env.EAS_BUILD_PROFILE === 'production' ||
     process.env.EXPO_PUBLIC_APP_ENV === 'production';
@@ -16,7 +20,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     (isProduction ? '' : GOOGLE_TEST_IOS_APP_ID);
 
   if (isProduction) {
-    const missing: string[] = [];
+    /** @type {string[]} */
+    const missing = [];
     if (!androidAppId || androidAppId === GOOGLE_TEST_ANDROID_APP_ID) {
       missing.push('EXPO_PUBLIC_ADMOB_ANDROID_APP_ID');
     }
@@ -42,17 +47,21 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     }
   }
 
-  const projectId = process.env.EXPO_PUBLIC_EXPO_PROJECT_ID;
+  const projectId =
+    process.env.EXPO_PUBLIC_EXPO_PROJECT_ID ||
+    config.extra?.eas?.projectId ||
+    'af3c6630-543f-479e-aa08-8080b549f300';
   const iosBundleId =
-    process.env.EXPO_PUBLIC_IOS_BUNDLE_ID || 'com.varjiis.dailybuddy';
+    process.env.EXPO_PUBLIC_IOS_BUNDLE_ID || 'com.varjiis.daybuddy';
   const androidPackage =
-    process.env.EXPO_PUBLIC_ANDROID_PACKAGE || 'com.varjiis.dailybuddy';
+    process.env.EXPO_PUBLIC_ANDROID_PACKAGE || 'com.varjiis.daybuddy';
 
   return {
     ...config,
-    name: 'DailyBuddy',
-    slug: 'dailybuddy',
-    scheme: 'dailybuddy',
+    name: 'DayBuddy',
+    slug: 'daybuddy',
+    owner: 'devsahilahlawat',
+    scheme: 'daybuddy',
     version: '1.0.0',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
@@ -62,11 +71,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       bundleIdentifier: iosBundleId,
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
+        NSSiriUsageDescription:
+          'DayBuddy uses Siri to let you create task reminders hands-free.',
+        NSUserActivityTypes: ['com.varjiis.daybuddy.addTask'],
       },
     },
     android: {
       package: androidPackage,
       predictiveBackGestureEnabled: false,
+      permissions: [
+        'android.permission.POST_NOTIFICATIONS',
+        'android.permission.RECEIVE_BOOT_COMPLETED',
+        'android.permission.SCHEDULE_EXACT_ALARM',
+      ],
       adaptiveIcon: {
         foregroundImage: './assets/brand/adaptive-foreground.png',
         backgroundImage: './assets/brand/adaptive-background.png',
@@ -80,7 +97,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'expo-splash-screen',
         {
           image: './assets/brand/splash-light.png',
-          imageWidth: 180,
+          imageWidth: 200,
+          resizeMode: 'contain',
           backgroundColor: '#FAF7F0',
           dark: {
             image: './assets/brand/splash-dark.png',
@@ -93,8 +111,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         {
           icon: './assets/brand/notification-icon.png',
           color: '#D4A64D',
+          defaultChannel: 'daybuddy-tasks',
         },
       ],
+      './plugins/withVoiceAssistant',
       [
         'react-native-google-mobile-ads',
         {

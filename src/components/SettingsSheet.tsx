@@ -13,6 +13,7 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -27,14 +28,17 @@ import { Settings, Task, ThemePreference } from '../domain/types';
 import { getPrivacyPolicyUrl, getSupportUrl, openExternalUrl } from '../services/links';
 import {
   PermissionStatusKind,
-  scheduleDevTestNotification,
+  scheduleTestNotification,
 } from '../services/notifications';
 import { RADII, SPACING, ThemeColors } from '../theme';
+import { PinSetupModal, PinSetupMode } from './PinLockScreen';
 
 interface SettingsSheetProps {
   visible: boolean;
   settings: Settings;
+  screenLockEnabled: boolean;
   permissionStatus: PermissionStatusKind;
+  pendingNotificationCount: number;
   recurringTasks: Task[];
   overflowTaskIds: Set<string>;
   nearBudgetWarning: boolean;
@@ -47,6 +51,11 @@ interface SettingsSheetProps {
   onChangeWakeTime: (hhmm: string) => Promise<void>;
   onEnableNotifications: () => Promise<PermissionStatusKind>;
   onOpenSystemSettings: () => Promise<void>;
+  onOpenExactAlarmSettings: () => Promise<void>;
+  onVerifyCurrentPin: (pin: string) => Promise<boolean>;
+  onEnablePinLock: (pin: string) => Promise<void>;
+  onDisablePinLock: () => Promise<void>;
+  onRunVoiceCommand: (text: string) => Promise<{ ok: boolean; message: string }>;
   onOpenPrivacyOptions: () => Promise<void>;
   onEditRecurringTask: (task: Task) => void;
   onResetAllData: () => Promise<void>;
@@ -72,7 +81,9 @@ function buildWakeDate(hhmm: string): Date {
 export function SettingsSheet({
   visible,
   settings,
+  screenLockEnabled,
   permissionStatus,
+  pendingNotificationCount,
   recurringTasks,
   overflowTaskIds,
   nearBudgetWarning,
@@ -85,6 +96,11 @@ export function SettingsSheet({
   onChangeWakeTime,
   onEnableNotifications,
   onOpenSystemSettings,
+  onOpenExactAlarmSettings,
+  onVerifyCurrentPin,
+  onEnablePinLock,
+  onDisablePinLock,
+  onRunVoiceCommand,
   onOpenPrivacyOptions,
   onEditRecurringTask,
   onResetAllData,
@@ -94,10 +110,16 @@ export function SettingsSheet({
 
   const [subView, setSubView] = useState<'main' | 'recurring'>('main');
   const [showWakePicker, setShowWakePicker] = useState(false);
+  const [pinModalVisible, setPinModalVisible] = useState(false);
+  const [pinModalMode, setPinModalMode] = useState<PinSetupMode>('enable');
+  const [voiceDraft, setVoiceDraft] = useState('');
+  const [voiceFeedback, setVoiceFeedback] = useState<string | null>(null);
 
   const handleClose = () => {
     setSubView('main');
     setShowWakePicker(false);
+    setPinModalVisible(false);
+    setVoiceFeedback(null);
     onClose();
   };
 
@@ -152,7 +174,7 @@ export function SettingsSheet({
   const handleResetConfirm = () => {
     Alert.alert(
       'Reset all data?',
-      'This deletes all tasks, completions, and scheduled DailyBuddy reminders on this device. This cannot be undone.',
+      'This deletes all tasks, completions, PIN lock, and scheduled DayBuddy reminders on this device. This cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -166,15 +188,42 @@ export function SettingsSheet({
     );
   };
 
-  const handleDevTestNotification = async () => {
-    const ok = await scheduleDevTestNotification();
+  const handleTestNotification = async () => {
+    const ok = await scheduleTestNotification();
     if (!ok) {
       Alert.alert(
         'Notifications disabled',
         'Allow notifications first to send a test reminder.',
       );
     } else {
-      Alert.alert('Test scheduled', 'A test reminder will arrive in ~5 seconds.');
+      Alert.alert(
+        'Test reminder scheduled',
+        'A test reminder will arrive in ~5 seconds. Tap it to test deep linking.',
+      );
+    }
+  };
+
+  const handleToggleScreenLock = (nextEnabled: boolean) => {
+    if (nextEnabled) {
+      setPinModalMode('enable');
+      setPinModalVisible(true);
+    } else {
+      setPinModalMode('disable');
+      setPinModalVisible(true);
+    }
+  };
+
+  const handleChangePin = () => {
+    setPinModalMode('change');
+    setPinModalVisible(true);
+  };
+
+  const handleRunVoiceDraft = async () => {
+    const res = await onRunVoiceCommand(voiceDraft);
+    setVoiceFeedback(res.message);
+    if (res.ok) {
+      setVoiceDraft('');
+      handleClose();
     }
   };
 
@@ -467,9 +516,14 @@ export function SettingsSheet({
                   ]}
                 >
                   <View style={styles.statusHeader}>
-                    <Text style={[styles.rowTitle, { color: colors.text }]}>
-                      Status: {permissionStatusText}
-                    </Text>
+                    <View>
+                      <Text style={[styles.rowTitle, { color: colors.text }]}>
+                        Status: {permissionStatusText}
+                      </Text>
+                      <Text style={[styles.rowSub, { color: colors.muted }]}>
+                        Scheduled on device: {pendingNotificationCount}
+                      </Text>
+                    </View>
                     {permissionStatus === 'undetermined' ? (
                       <Pressable
                         onPress={() => void onEnableNotifications()}
@@ -517,19 +571,169 @@ export function SettingsSheet({
                     pending slots may limit delivery.
                   </Text>
 
-                  {__DEV__ ? (
+                  <View style={styles.notifActionsRow}>
                     <Pressable
-                      onPress={() => void handleDevTestNotification()}
+                      onPress={() => void handleTestNotification()}
                       style={[
                         styles.devButton,
                         { borderColor: colors.border },
                       ]}
                       accessibilityRole="button"
+                      testID="send-test-notification-button"
                     >
                       <Text style={[styles.rowSub, { color: colors.secondary }]}>
-                        Send dev test notification (5s)
+                        Send test reminder (5s)
                       </Text>
                     </Pressable>
+
+                    {Platform.OS === 'android' ? (
+                      <Pressable
+                        onPress={() => void onOpenExactAlarmSettings()}
+                        style={[
+                          styles.devButton,
+                          { borderColor: colors.border },
+                        ]}
+                        accessibilityRole="button"
+                        testID="exact-alarm-settings-button"
+                      >
+                        <Text style={[styles.rowSub, { color: colors.secondary }]}>
+                          Alarms &amp; reminders access
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.section}>
+                <Text style={[styles.sectionLabel, { color: colors.secondary }]}>
+                  SECURITY
+                </Text>
+
+                <View
+                  style={[
+                    styles.cardRow,
+                    {
+                      backgroundColor: colors.surfaceRaised,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <View style={styles.morningTopRow}>
+                    <View style={styles.rowLeft}>
+                      <Ionicons
+                        name="lock-closed-outline"
+                        size={20}
+                        color={colors.gold}
+                      />
+                      <View>
+                        <Text style={[styles.rowTitle, { color: colors.text }]}>
+                          4-digit screen lock
+                        </Text>
+                        <Text style={[styles.rowSub, { color: colors.muted }]}>
+                          {screenLockEnabled ? 'PIN active on app open' : 'Optional'}
+                        </Text>
+                      </View>
+                    </View>
+                    <Switch
+                      value={screenLockEnabled}
+                      onValueChange={handleToggleScreenLock}
+                      accessibilityLabel="Toggle 4-digit screen lock"
+                      testID="screen-lock-toggle"
+                    />
+                  </View>
+
+                  {screenLockEnabled ? (
+                    <Pressable
+                      onPress={handleChangePin}
+                      style={[
+                        styles.wakeTimeRow,
+                        {
+                          backgroundColor: colors.surface,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel="Change 4-digit PIN"
+                      testID="change-pin-button"
+                    >
+                      <Text style={[styles.rowTitle, { color: colors.text }]}>
+                        Change 4-digit PIN
+                      </Text>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={18}
+                        color={colors.muted}
+                      />
+                    </Pressable>
+                  ) : null}
+                </View>
+              </View>
+
+              <View style={styles.section}>
+                <Text style={[styles.sectionLabel, { color: colors.secondary }]}>
+                  SIRI &amp; GOOGLE ASSISTANT
+                </Text>
+
+                <View
+                  style={[
+                    styles.cardRow,
+                    {
+                      backgroundColor: colors.surfaceRaised,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.helperText, { color: colors.secondary }]}>
+                    {Platform.OS === 'ios'
+                      ? 'Say "Hey Siri, set a task reminder in DayBuddy" or trigger daybuddy://add-task in Apple Shortcuts.'
+                      : 'Say "Hey Google, add a task in DayBuddy" or use Android app shortcuts.'}
+                  </Text>
+
+                  <View style={styles.voiceInputRow}>
+                    <TextInput
+                      value={voiceDraft}
+                      onChangeText={(txt) => {
+                        setVoiceDraft(txt);
+                        if (voiceFeedback) setVoiceFeedback(null);
+                      }}
+                      placeholder="e.g. Set a task reminder for 2 pm"
+                      placeholderTextColor={colors.muted}
+                      style={[
+                        styles.voiceInput,
+                        {
+                          backgroundColor: colors.surface,
+                          borderColor: colors.border,
+                          color: colors.text,
+                        },
+                      ]}
+                      returnKeyType="done"
+                      onSubmitEditing={() => void handleRunVoiceDraft()}
+                      testID="voice-command-input"
+                    />
+                    <Pressable
+                      onPress={() => void handleRunVoiceDraft()}
+                      style={[
+                        styles.smallActionBtn,
+                        {
+                          borderColor: colors.gold,
+                          backgroundColor: colors.selectedBg,
+                        },
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel="Parse voice command"
+                      testID="voice-command-submit"
+                    >
+                      <Text style={[styles.smallActionText, { color: colors.text }]}>
+                        Create
+                      </Text>
+                    </Pressable>
+                  </View>
+
+                  {voiceFeedback ? (
+                    <Text style={[styles.helperText, { color: colors.gold }]}>
+                      {voiceFeedback}
+                    </Text>
                   ) : null}
                 </View>
               </View>
@@ -697,7 +901,7 @@ export function SettingsSheet({
 
               <View style={styles.footer}>
                 <Text style={[styles.footerText, { color: colors.muted }]}>
-                  DailyBuddy v{appVersion} · Offline local planner
+                  DayBuddy v{appVersion} · Offline local planner
                 </Text>
                 <Text style={[styles.footerText, { color: colors.muted }]}>
                   A little plan. A better day.
@@ -707,6 +911,16 @@ export function SettingsSheet({
           )}
         </View>
       </View>
+
+      <PinSetupModal
+        visible={pinModalVisible}
+        mode={pinModalMode}
+        colors={colors}
+        onClose={() => setPinModalVisible(false)}
+        onVerifyCurrentPin={onVerifyCurrentPin}
+        onSetNewPin={onEnablePinLock}
+        onDisablePin={onDisablePinLock}
+      />
     </Modal>
   );
 }
@@ -874,6 +1088,25 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
     alignSelf: 'flex-start',
+  },
+  notifActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  voiceInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
+  },
+  voiceInput: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: RADII.field,
+    borderWidth: 1,
+    paddingHorizontal: SPACING.md,
+    fontSize: 14,
   },
   linkRow: {
     minHeight: 54,

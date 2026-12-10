@@ -32,6 +32,12 @@ export interface Settings {
   wakeTime: string; // Local wall-clock HH:mm
 }
 
+export interface ScreenLockConfig {
+  enabled: boolean;
+  pinHash: string | null;
+  salt: string | null;
+}
+
 export type QuoteSourceType =
   | 'bhagavad_gita_inspired_paraphrase'
   | 'original_motivational_quote';
@@ -86,6 +92,7 @@ export interface NotificationLedger {
 export interface PersistedState {
   schemaVersion: 1;
   settings: Settings;
+  screenLock?: ScreenLockConfig;
   tasks: Task[];
   completions: Completion[];
   quotePlan: QuotePlan | null;

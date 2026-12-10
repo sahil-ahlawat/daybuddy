@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
-import { AdsStateSummary } from '../services/ads';
+import { AdsStateSummary, getGoogleMobileAdsModule } from '../services/ads';
 import { ThemeColors } from '../theme';
 
 interface AdFooterProps {
@@ -24,8 +23,11 @@ export function AdFooter({ adsState, hidden, colors }: AdFooterProps) {
     return () => sub.remove();
   }, []);
 
+  const adsModule = getGoogleMobileAdsModule();
+
   if (
     hidden ||
+    !adsModule ||
     !adsState.initialized ||
     !adsState.canRequestAds ||
     !adsState.bannerUnitId ||
@@ -33,6 +35,8 @@ export function AdFooter({ adsState, hidden, colors }: AdFooterProps) {
   ) {
     return null;
   }
+
+  const { BannerAd, BannerAdSize } = adsModule;
 
   return (
     <View

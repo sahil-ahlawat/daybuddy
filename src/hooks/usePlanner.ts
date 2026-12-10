@@ -1,8 +1,9 @@
 import * as Crypto from 'expo-crypto';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, AppStateStatus, Linking } from 'react-native';
+import { AppState, AppStateStatus, Linking, Platform } from 'react-native';
 import {
+  formatDisplayTime,
   getDeviceTimeZone,
   msUntilNextLocalMidnight,
   toDayKey,
@@ -29,6 +30,7 @@ import {
   ThemePreference,
   TodayTaskItem,
 } from '../domain/types';
+import { parseDayBuddyDeepLink, parseVoiceTaskCommand } from '../domain/voiceCommand';
 import {
   cancelAllOwnedNotifications,
   getNotificationPermissionSummary,
@@ -38,6 +40,11 @@ import {
   requestNotificationPermission,
 } from '../services/notifications';
 import {
+  createScreenLockConfig,
+  verifyScreenLockPin,
+} from '../services/screenLock';
+import {
+  createDefaultScreenLock,
   createInitialState,
   loadPersistedState,
   resetPersistedState,
@@ -51,6 +58,16 @@ export interface NoticeBanner {
   actionLabel?: 'Enable' | 'Settings' | 'Retry';
   actionType?: 'request_permission' | 'open_settings' | 'retry_reconcile';
 }
+
+export type PlannerNavigationEvent =
+  | { id: string; kind: 'task'; taskId: string }
+  | { id: string; kind: 'morning' }
+  | { id: string; kind: 'stats' }
+  | {
+      id: string;
+      kind: 'open_add_task';
+      draft: { title: string; time: string; repeat: Repeat };
+    };
 
 export interface PlannerController {
   hydrated: boolean;
@@ -67,12 +84,17 @@ export interface PlannerController {
   showPermissionRationale: boolean;
   notice: NoticeBanner | null;
   highlightedTaskId: string | null;
+  highlightedMorningQuote: boolean;
+  pendingNotificationCount: number;
   overflowTaskIds: Set<string>;
   nearBudgetWarning: boolean;
+  isLocked: boolean;
+  screenLockEnabled: boolean;
   dismissNotice: () => void;
   dismissPermissionRationale: () => Promise<void>;
   enableNotifications: () => Promise<PermissionStatusKind>;
   openSystemSettings: () => Promise<void>;
+  openExactAlarmSettings: () => Promise<void>;
   retryHydrate: () => Promise<void>;
   resetCorruptData: () => Promise<void>;
   resetAllData: () => Promise<void>;
@@ -80,7 +102,7 @@ export interface PlannerController {
     title: string;
     time: string;
     repeat: Repeat;
-  }) => Promise<{ ok: boolean; error?: string }>;
+  }) => Promise<{ ok: boolean; error?: string; createdTaskId?: string }>;
   updateTask: (
     taskId: string,
     input: { title: string; time: string; repeat: Repeat },
@@ -92,9 +114,18 @@ export interface PlannerController {
   setWakeTime: (time: string) => Promise<void>;
   retryNotificationReconcile: () => Promise<void>;
   clearHighlightedTask: () => void;
+  triggerTaskHighlight: (taskId: string) => void;
+  triggerMorningHighlight: () => void;
+  verifyPin: (pin: string) => Promise<boolean>;
+  unlockWithPin: (pin: string) => Promise<boolean>;
+  enablePinLock: (pin: string) => Promise<void>;
+  disablePinLock: () => Promise<void>;
+  runVoiceCommand: (commandText: string) => Promise<{ ok: boolean; message: string }>;
 }
 
-export function usePlanner(): PlannerController {
+export function usePlanner(
+  onNavigate?: (event: PlannerNavigationEvent) => void,
+): PlannerController {
   const [hydrated, setHydrated] = useState(false);
   const [corruptError, setCorruptError] = useState<{
     message: string;
@@ -106,25 +137,67 @@ export function usePlanner(): PlannerController {
     useState<PermissionStatusKind>('undetermined');
   const [notice, setNotice] = useState<NoticeBanner | null>(null);
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null);
+  const [highlightedMorningQuote, setHighlightedMorningQuote] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
 
   const stateRef = useRef<PersistedState>(state);
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
 
+  const isLockedRef = useRef<boolean>(isLocked);
+  useEffect(() => {
+    isLockedRef.current = isLocked;
+  }, [isLocked]);
+
+  const onNavigateRef = useRef(onNavigate);
+  useEffect(() => {
+    onNavigateRef.current = onNavigate;
+  }, [onNavigate]);
+
+  const pendingNavRef = useRef<PlannerNavigationEvent | null>(null);
   const handledTapKeysRef = useRef<Set<string>>(new Set());
+  const handledUrlKeysRef = useRef<Set<string>>(new Set());
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const morningHighlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
 
-  const triggerHighlight = useCallback((taskId: string) => {
+  const triggerTaskHighlight = useCallback((taskId: string) => {
     if (highlightTimerRef.current) {
       clearTimeout(highlightTimerRef.current);
     }
     setHighlightedTaskId(taskId);
     highlightTimerRef.current = setTimeout(() => {
       setHighlightedTaskId(null);
+    }, 4500);
+  }, []);
+
+  const triggerMorningHighlight = useCallback(() => {
+    if (morningHighlightTimerRef.current) {
+      clearTimeout(morningHighlightTimerRef.current);
+    }
+    setHighlightedMorningQuote(true);
+    morningHighlightTimerRef.current = setTimeout(() => {
+      setHighlightedMorningQuote(false);
     }, 3500);
   }, []);
+
+  const emitNavigationEvent = useCallback(
+    (event: PlannerNavigationEvent) => {
+      if (isLockedRef.current) {
+        pendingNavRef.current = event;
+        return;
+      }
+      pendingNavRef.current = null;
+      if (event.kind === 'task') {
+        triggerTaskHighlight(event.taskId);
+      } else if (event.kind === 'morning') {
+        triggerMorningHighlight();
+      }
+      onNavigateRef.current?.(event);
+    },
+    [triggerMorningHighlight, triggerTaskHighlight],
+  );
 
   const syncNotificationsAndPersist = useCallback(
     async (
@@ -199,7 +272,7 @@ export function usePlanner(): PlannerController {
           id: `overflow-${Date.now()}`,
           kind: 'warning',
           message:
-            'Some reminders are not scheduled. Open DailyBuddy to refresh or reduce repeating tasks.',
+            'Some reminders are not scheduled. Open DayBuddy to refresh or reduce repeating tasks.',
         });
         return;
       }
@@ -245,8 +318,11 @@ export function usePlanner(): PlannerController {
       lastZone: getDeviceTimeZone(),
     };
 
+    const shouldLock = Boolean(loaded.screenLock?.enabled && loaded.screenLock?.pinHash);
     stateRef.current = loaded;
+    isLockedRef.current = shouldLock;
     setState(loaded);
+    setIsLocked(shouldLock);
     setHydrated(true);
 
     if (loadResult.status === 'fresh') {
@@ -268,6 +344,9 @@ export function usePlanner(): PlannerController {
       active = false;
       if (highlightTimerRef.current) {
         clearTimeout(highlightTimerRef.current);
+      }
+      if (morningHighlightTimerRef.current) {
+        clearTimeout(morningHighlightTimerRef.current);
       }
     };
   }, [hydrate]);
@@ -314,6 +393,12 @@ export function usePlanner(): PlannerController {
     const sub = AppState.addEventListener('change', (nextAppState) => {
       const prev = appStateRef.current;
       appStateRef.current = nextAppState;
+      if (nextAppState === 'background') {
+        if (stateRef.current.screenLock?.enabled && stateRef.current.screenLock?.pinHash) {
+          isLockedRef.current = true;
+          setIsLocked(true);
+        }
+      }
       if (nextAppState === 'active' && prev !== 'active') {
         void refreshOnForegroundOrMidnight();
         scheduleMidnight();
@@ -356,17 +441,30 @@ export function usePlanner(): PlannerController {
             await savePersistedState(nextState);
           }
         }
+        emitNavigationEvent({ id: `notif-morning-${Date.now()}`, kind: 'morning' });
+        void Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
         return;
       }
 
       if (parsed.kind === 'task' && parsed.taskId) {
         const exists = stateRef.current.tasks.some((t) => t.id === parsed.taskId);
         if (exists) {
-          triggerHighlight(parsed.taskId);
+          emitNavigationEvent({
+            id: `notif-task-${parsed.taskId}-${Date.now()}`,
+            kind: 'task',
+            taskId: parsed.taskId,
+          });
+        } else {
+          setNotice({
+            id: `notif-missing-${Date.now()}`,
+            kind: 'info',
+            message: 'That reminder task is no longer in your list.',
+          });
         }
+        void Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
       }
     },
-    [triggerHighlight],
+    [emitNavigationEvent],
   );
 
   useEffect(() => {
@@ -430,6 +528,18 @@ export function usePlanner(): PlannerController {
     }
   }, []);
 
+  const openExactAlarmSettings = useCallback(async () => {
+    try {
+      if (Platform.OS === 'android') {
+        await Linking.sendIntent('android.settings.REQUEST_SCHEDULE_EXACT_ALARM');
+        return;
+      }
+    } catch {
+      // Fallback to general app settings below
+    }
+    await openSystemSettings();
+  }, [openSystemSettings]);
+
   const createTask = useCallback(
     async (input: { title: string; time: string; repeat: Repeat }) => {
       const titleCheck = validateTaskTitle(input.title);
@@ -456,10 +566,10 @@ export function usePlanner(): PlannerController {
         updatedAt: iso,
       };
 
-      // Prompt once natively on first reminder action only if undetermined and not dismissed.
+      // Always request notification permission if still undetermined when scheduling a reminder.
       let currentPerm = permissionStatus;
       let rationaleDismissed = stateRef.current.permissionRationaleDismissed;
-      if (currentPerm === 'undetermined' && !rationaleDismissed) {
+      if (currentPerm === 'undetermined') {
         const permRes = await requestNotificationPermission();
         currentPerm = permRes.status;
         setPermissionStatus(permRes.status);
@@ -489,7 +599,7 @@ export function usePlanner(): PlannerController {
           : null,
       });
 
-      return { ok: true };
+      return { ok: true, createdTaskId: newTask.id };
     },
     [permissionStatus, syncNotificationsAndPersist],
   );
@@ -621,7 +731,7 @@ export function usePlanner(): PlannerController {
       const currentNow = new Date();
       let perm = permissionStatus;
       let rationaleDismissed = stateRef.current.permissionRationaleDismissed;
-      if (enabled && perm === 'undetermined' && !rationaleDismissed) {
+      if (enabled && perm === 'undetermined') {
         const res = await requestNotificationPermission();
         perm = res.status;
         setPermissionStatus(perm);
@@ -639,7 +749,19 @@ export function usePlanner(): PlannerController {
       stateRef.current = nextState;
       setState(nextState);
       await savePersistedState(nextState);
-      await syncNotificationsAndPersist(nextState, currentNow);
+      await syncNotificationsAndPersist(nextState, currentNow, {
+        customNotice:
+          enabled && perm === 'denied'
+            ? {
+                id: `morning-perm-${Date.now()}`,
+                kind: 'warning',
+                message:
+                  'Morning reminder is on, but notifications are disabled in system settings.',
+                actionLabel: 'Settings',
+                actionType: 'open_settings',
+              }
+            : undefined,
+      });
     },
     [permissionStatus, syncNotificationsAndPersist],
   );
@@ -647,8 +769,18 @@ export function usePlanner(): PlannerController {
   const setWakeTime = useCallback(
     async (time: string) => {
       const currentNow = new Date();
+      let perm = permissionStatus;
+      let rationaleDismissed = stateRef.current.permissionRationaleDismissed;
+      if (stateRef.current.settings.morningEnabled && perm === 'undetermined') {
+        const res = await requestNotificationPermission();
+        perm = res.status;
+        setPermissionStatus(perm);
+        rationaleDismissed = true;
+      }
+
       const nextState: PersistedState = {
         ...stateRef.current,
+        permissionRationaleDismissed: rationaleDismissed,
         settings: {
           ...stateRef.current.settings,
           wakeTime: time,
@@ -657,9 +789,187 @@ export function usePlanner(): PlannerController {
       stateRef.current = nextState;
       setState(nextState);
       await savePersistedState(nextState);
-      await syncNotificationsAndPersist(nextState, currentNow);
+      await syncNotificationsAndPersist(nextState, currentNow, {
+        customNotice:
+          nextState.settings.morningEnabled && perm === 'denied'
+            ? {
+                id: `wake-perm-${Date.now()}`,
+                kind: 'warning',
+                message:
+                  'Wake-up time saved. Enable notifications in system settings to receive morning reminders.',
+                actionLabel: 'Settings',
+                actionType: 'open_settings',
+              }
+            : undefined,
+      });
     },
-    [syncNotificationsAndPersist],
+    [permissionStatus, syncNotificationsAndPersist],
+  );
+
+  const verifyPin = useCallback(async (pin: string): Promise<boolean> => {
+    return verifyScreenLockPin(pin, stateRef.current.screenLock);
+  }, []);
+
+  const unlockWithPin = useCallback(async (pin: string): Promise<boolean> => {
+    const valid = await verifyScreenLockPin(pin, stateRef.current.screenLock);
+    if (valid) {
+      isLockedRef.current = false;
+      setIsLocked(false);
+      if (pendingNavRef.current) {
+        const pending = pendingNavRef.current;
+        pendingNavRef.current = null;
+        if (pending.kind === 'task') {
+          triggerTaskHighlight(pending.taskId);
+        } else if (pending.kind === 'morning') {
+          triggerMorningHighlight();
+        }
+        onNavigateRef.current?.(pending);
+      }
+    }
+    return valid;
+  }, [triggerMorningHighlight, triggerTaskHighlight]);
+
+  const enablePinLock = useCallback(async (pin: string): Promise<void> => {
+    const config = await createScreenLockConfig(pin);
+    const nextState: PersistedState = {
+      ...stateRef.current,
+      screenLock: config,
+    };
+    stateRef.current = nextState;
+    setState(nextState);
+    setIsLocked(false);
+    await savePersistedState(nextState);
+  }, []);
+
+  const disablePinLock = useCallback(async (): Promise<void> => {
+    const nextState: PersistedState = {
+      ...stateRef.current,
+      screenLock: createDefaultScreenLock(),
+    };
+    stateRef.current = nextState;
+    setState(nextState);
+    setIsLocked(false);
+    await savePersistedState(nextState);
+  }, []);
+
+  const handleDeepLinkUrl = useCallback(
+    async (rawUrl: string | null | undefined) => {
+      if (!rawUrl || handledUrlKeysRef.current.has(rawUrl)) return;
+      const action = parseDayBuddyDeepLink(rawUrl, new Date());
+      if (!action) return;
+      handledUrlKeysRef.current.add(rawUrl);
+
+      if (action.kind === 'open_stats') {
+        emitNavigationEvent({ id: `url-stats-${Date.now()}`, kind: 'stats' });
+        return;
+      }
+      if (action.kind === 'open_morning') {
+        emitNavigationEvent({ id: `url-morning-${Date.now()}`, kind: 'morning' });
+        return;
+      }
+      if (action.kind === 'open_task') {
+        const exists = stateRef.current.tasks.some((t) => t.id === action.taskId);
+        if (exists) {
+          emitNavigationEvent({
+            id: `url-task-${action.taskId}-${Date.now()}`,
+            kind: 'task',
+            taskId: action.taskId,
+          });
+        }
+        return;
+      }
+      if (action.kind === 'add_task') {
+        if (action.shouldAutoSave) {
+          const res = await createTask(action.draft);
+          if (res.ok && res.createdTaskId) {
+            emitNavigationEvent({
+              id: `url-created-${res.createdTaskId}-${Date.now()}`,
+              kind: 'task',
+              taskId: res.createdTaskId,
+            });
+            setNotice({
+              id: `voice-added-${res.createdTaskId}`,
+              kind: 'info',
+              message: `Reminder set for ${formatDisplayTime(action.draft.time)}: ${action.draft.title}`,
+            });
+            return;
+          }
+        }
+        emitNavigationEvent({
+          id: `url-draft-${Date.now()}`,
+          kind: 'open_add_task',
+          draft: action.draft,
+        });
+      }
+    },
+    [createTask, emitNavigationEvent],
+  );
+
+  useEffect(() => {
+    if (!hydrated || corruptError) return;
+    let active = true;
+
+    void Linking.getInitialURL()
+      .then((initialUrl) => {
+        if (active && initialUrl) {
+          void handleDeepLinkUrl(initialUrl);
+        }
+      })
+      .catch(() => {});
+
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      void handleDeepLinkUrl(url);
+    });
+
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, [corruptError, handleDeepLinkUrl, hydrated]);
+
+  const runVoiceCommand = useCallback(
+    async (commandText: string): Promise<{ ok: boolean; message: string }> => {
+      const trimmed = commandText.trim();
+      if (!trimmed) {
+        return { ok: false, message: 'Enter or speak a reminder phrase first.' };
+      }
+      const parsed = parseVoiceTaskCommand(trimmed, new Date());
+      if (parsed.shouldAutoSave) {
+        const res = await createTask({
+          title: parsed.title,
+          time: parsed.time,
+          repeat: parsed.repeat,
+        });
+        if (!res.ok) {
+          return { ok: false, message: res.error ?? 'Could not create task.' };
+        }
+        if (res.createdTaskId) {
+          emitNavigationEvent({
+            id: `voice-created-${res.createdTaskId}-${Date.now()}`,
+            kind: 'task',
+            taskId: res.createdTaskId,
+          });
+        }
+        return {
+          ok: true,
+          message: `Task "${parsed.title}" scheduled for ${formatDisplayTime(parsed.time)}.`,
+        };
+      }
+      emitNavigationEvent({
+        id: `voice-draft-${Date.now()}`,
+        kind: 'open_add_task',
+        draft: {
+          title: parsed.title,
+          time: parsed.time,
+          repeat: parsed.repeat,
+        },
+      });
+      return {
+        ok: true,
+        message: `Opened New task with time ${formatDisplayTime(parsed.time)} — enter your task name.`,
+      };
+    },
+    [createTask, emitNavigationEvent],
   );
 
   const resetAllData = useCallback(async () => {
@@ -669,6 +979,7 @@ export function usePlanner(): PlannerController {
     const fresh = await resetPersistedState(currentNow);
     stateRef.current = fresh;
     setState(fresh);
+    setIsLocked(false);
     setCorruptError(null);
     setNotice(null);
     await syncNotificationsAndPersist(fresh, currentNow);
@@ -732,12 +1043,17 @@ export function usePlanner(): PlannerController {
     showPermissionRationale,
     notice,
     highlightedTaskId,
+    highlightedMorningQuote,
+    pendingNotificationCount: state.notificationLedger.totalPendingCount,
     overflowTaskIds,
     nearBudgetWarning: state.notificationLedger.nearBudgetWarning,
+    isLocked,
+    screenLockEnabled: Boolean(state.screenLock?.enabled && state.screenLock?.pinHash),
     dismissNotice: () => setNotice(null),
     dismissPermissionRationale,
     enableNotifications,
     openSystemSettings,
+    openExactAlarmSettings,
     retryHydrate,
     resetCorruptData,
     resetAllData,
@@ -750,5 +1066,12 @@ export function usePlanner(): PlannerController {
     setWakeTime,
     retryNotificationReconcile,
     clearHighlightedTask: () => setHighlightedTaskId(null),
+    triggerTaskHighlight,
+    triggerMorningHighlight,
+    verifyPin,
+    unlockWithPin,
+    enablePinLock,
+    disablePinLock,
+    runVoiceCommand,
   };
 }

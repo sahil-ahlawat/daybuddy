@@ -27,7 +27,7 @@ describe('quotes & daily inspiration cycle (T14, T15)', () => {
     const gita = getQuoteById('gita-001')!;
     const general = getQuoteById('general-001')!;
     expect(formatQuoteAttribution(gita)).toBe('Bhagavad Gita 2.47 · inspired paraphrase');
-    expect(formatQuoteAttribution(general)).toBe('DailyBuddy · daily inspiration');
+    expect(formatQuoteAttribution(general)).toBe('DayBuddy · daily inspiration');
   });
 
   test('remains stable all day across restarts and updates at midnight/new week', () => {

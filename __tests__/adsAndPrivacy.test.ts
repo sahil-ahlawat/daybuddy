@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import MobileAds, {
   AdsConsent,
   AdsConsentPrivacyOptionsRequirementStatus,
@@ -5,6 +6,7 @@ import MobileAds, {
   TestIds,
 } from 'react-native-google-mobile-ads';
 import {
+  getGoogleMobileAdsModule,
   initializeAdsWithConsent,
   openAdPrivacyOptions,
   resetAdsForTests,
@@ -65,5 +67,32 @@ describe('AdMob consent, NPA configuration & fail-closed gating (T20, T21)', () 
 
   test('resolves verified HTTPS privacy policy URL', () => {
     expect(getPrivacyPolicyUrl()).toBe('https://varjiis.com/privacy-policy-dailybuddy/');
+  });
+
+  test('skips native AdMob module safely inside Expo Go', async () => {
+    const mutableConstants = Constants as unknown as { appOwnership?: string | null };
+    const previous = mutableConstants.appOwnership;
+    mutableConstants.appOwnership = 'expo';
+    try {
+      expect(getGoogleMobileAdsModule()).toBeNull();
+      expect(resolveBannerAdUnitId()).toBeNull();
+
+      const summary = await initializeAdsWithConsent();
+      expect(summary).toEqual({
+        initialized: false,
+        canRequestAds: false,
+        privacyOptionsRequired: false,
+        bannerUnitId: null,
+      });
+      expect(AdsConsent.gatherConsent).not.toHaveBeenCalled();
+
+      const privacy = await openAdPrivacyOptions();
+      expect(privacy).toEqual({
+        canRequestAds: false,
+        privacyOptionsRequired: false,
+      });
+    } finally {
+      mutableConstants.appOwnership = previous;
+    }
   });
 });

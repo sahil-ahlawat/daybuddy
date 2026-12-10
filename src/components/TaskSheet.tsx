@@ -36,10 +36,17 @@ import {
 import { Repeat, Task } from '../domain/types';
 import { RADII, SPACING, ThemeColors } from '../theme';
 
+export interface TaskDraftInput {
+  title: string;
+  time: string;
+  repeat: Repeat;
+}
+
 interface TaskSheetProps {
   visible: boolean;
   mode: 'create' | 'edit';
   initialTask: Task | null;
+  draftInput?: TaskDraftInput | null;
   now: Date;
   isDark: boolean;
   colors: ThemeColors;
@@ -81,6 +88,7 @@ function buildTimePickerDate(hhmm: string): Date {
 function computeInitialValues(
   mode: 'create' | 'edit',
   initialTask: Task | null,
+  draftInput: TaskDraftInput | null | undefined,
   now: Date,
 ) {
   const todayWd = now.getDay();
@@ -98,6 +106,20 @@ function computeInitialValues(
       repeatSerialized: serializeRepeat(initialTask.repeat),
     };
   }
+  if (mode === 'create' && draftInput) {
+    const normalized = draftInput.repeat;
+    return {
+      title: draftInput.title,
+      time: draftInput.time,
+      repeatKind: normalized.kind as RepeatOptionKind,
+      weeklyDay: normalized.kind === 'weekly' ? normalized.day : todayWd,
+      customDays:
+        normalized.kind === 'custom'
+          ? normalizeCustomDays(normalized.days)
+          : [todayWd],
+      repeatSerialized: serializeRepeat(normalized),
+    };
+  }
   return {
     title: '',
     time: getDefaultNewTaskTime(now),
@@ -111,6 +133,7 @@ function computeInitialValues(
 function TaskSheetBody({
   mode,
   initialTask,
+  draftInput,
   now,
   isDark,
   colors,
@@ -125,7 +148,7 @@ function TaskSheetBody({
   const { height: windowHeight } = useWindowDimensions();
 
   const initial = useMemo(
-    () => computeInitialValues(mode, initialTask, now),
+    () => computeInitialValues(mode, initialTask, draftInput, now),
     // Snapshot once per mount when the sheet opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -622,7 +645,7 @@ export function TaskSheet({ visible, ...rest }: TaskSheetProps) {
     >
       {visible ? (
         <TaskSheetBody
-          key={`${rest.mode}-${rest.initialTask?.id ?? 'new'}`}
+          key={`${rest.mode}-${rest.initialTask?.id ?? 'new'}-${rest.draftInput?.time ?? ''}-${rest.draftInput?.title ?? ''}`}
           closeHandlerRef={closeHandlerRef}
           {...rest}
         />

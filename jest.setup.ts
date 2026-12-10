@@ -26,8 +26,17 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 });
 
 jest.mock('expo-crypto', () => {
+  const nodeCrypto = require('crypto');
   let seq = 0;
   return {
+    CryptoDigestAlgorithm: {
+      SHA256: 'SHA-256',
+      SHA512: 'SHA-512',
+    },
+    digestStringAsync: jest.fn(async (alg: string, data: string) => {
+      const algo = alg === 'SHA-512' ? 'sha512' : 'sha256';
+      return nodeCrypto.createHash(algo).update(data).digest('hex');
+    }),
     randomUUID: jest.fn(() => {
       seq += 1;
       return `00000000-0000-4000-8000-${String(seq).padStart(12, '0')}`;
@@ -102,6 +111,13 @@ jest.mock('expo-notifications', () => {
       DENIED: 'denied',
       UNDETERMINED: 'undetermined',
     },
+    IosAuthorizationStatus: {
+      NOT_DETERMINED: 0,
+      DENIED: 1,
+      AUTHORIZED: 2,
+      PROVISIONAL: 3,
+      EPHEMERAL: 4,
+    },
     setNotificationHandler: jest.fn(),
     setNotificationChannelAsync: jest.fn(async () => null),
     getPermissionsAsync: jest.fn(async () => ({
@@ -117,8 +133,8 @@ jest.mock('expo-notifications', () => {
     getAllScheduledNotificationsAsync: jest.fn(async () =>
       Array.from(scheduled.values()),
     ),
-    scheduleNotificationAsync: jest.fn(async (req: { content: unknown; trigger: unknown }) => {
-      const id = `os-notif-${nextId}`;
+    scheduleNotificationAsync: jest.fn(async (req: { identifier?: string; content: unknown; trigger: unknown }) => {
+      const id = req.identifier ?? `os-notif-${nextId}`;
       nextId += 1;
       scheduled.set(id, {
         identifier: id,
@@ -131,6 +147,7 @@ jest.mock('expo-notifications', () => {
       scheduled.delete(id);
     }),
     getLastNotificationResponseAsync: jest.fn(async () => null),
+    clearLastNotificationResponseAsync: jest.fn(async () => undefined),
     addNotificationResponseReceivedListener: jest.fn(() => ({
       remove: jest.fn(),
     })),

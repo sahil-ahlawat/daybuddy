@@ -206,13 +206,13 @@ describe('notification planner, reconciliation & budget (T08, T12, T13, T14, T17
           identifier: 'os-1',
           trigger: null,
           content: {
-            title: 'DailyBuddy · Task reminder',
+            title: 'DayBuddy · Task reminder',
             subtitle: null,
             body: 'Study',
             categoryIdentifier: null,
             sound: 'default',
             data: {
-              owner: 'dailybuddy',
+              owner: 'daybuddy',
               logicalKey: 'task:t1:daily',
               kind: 'task_repeat',
               taskId: 't1',

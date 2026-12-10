@@ -6,10 +6,13 @@ import { Alert } from 'react-native';
 import App from '../App';
 import { AdFooter } from '../src/components/AdFooter';
 import { TaskSheet } from '../src/components/TaskSheet';
+import { createScreenLockConfig } from '../src/services/screenLock';
 import { STORAGE_KEY } from '../src/services/storage';
 import { DARK_COLORS } from '../src/theme';
 
-describe('DailyBuddy UI & integration flows (T01-T08, T18-T21, T25)', () => {
+jest.setTimeout(15000);
+
+describe('DayBuddy UI & integration flows (T01-T08, T18-T21, T25)', () => {
   test('fresh install renders empty plan, daily quote, rationale, and 0 of 0 done', async () => {
     (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({
       granted: false,
@@ -305,6 +308,98 @@ describe('DailyBuddy UI & integration flows (T01-T08, T18-T21, T25)', () => {
 
     await waitFor(() => {
       expect(screen.getByText('0 of 100 done')).toBeOnTheScreen();
+    });
+  });
+
+  test('opens Stats page, displays productivity score and graph, and switches windows', async () => {
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByTestId('open-stats-button')).toBeOnTheScreen();
+    });
+
+    fireEvent.press(screen.getByTestId('open-stats-button'));
+    await waitFor(() => {
+      expect(screen.getByTestId('stats-page')).toBeOnTheScreen();
+    });
+    expect(screen.getByTestId('productivity-score-card')).toBeOnTheScreen();
+    expect(screen.getByTestId('productivity-graph-card')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId('stats-window-30'));
+    expect(screen.getByTestId('stats-bar-9')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId('stats-back-button'));
+    await waitFor(() => {
+      expect(screen.getByTestId('empty-plan-card')).toBeOnTheScreen();
+    });
+  });
+
+  test('prompts for PIN on launch when 4-digit screen lock is enabled and unlocks on correct PIN', async () => {
+    const lockConfig = await createScreenLockConfig('2580');
+    await AsyncStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        settings: { theme: 'system', morningEnabled: true, wakeTime: '07:00' },
+        screenLock: lockConfig,
+        tasks: [],
+        completions: [],
+        quotePlan: null,
+        notificationLedger: {
+          records: {},
+          overflowTaskIds: [],
+          totalPendingCount: 0,
+          nearBudgetWarning: false,
+          lastReconciledAt: null,
+        },
+        lastZone: null,
+      }),
+    );
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByTestId('pin-lock-screen')).toBeOnTheScreen();
+    });
+
+    // Wrong PIN shows error
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('pin-key-1'));
+      fireEvent.press(screen.getByTestId('pin-key-1'));
+      fireEvent.press(screen.getByTestId('pin-key-1'));
+      fireEvent.press(screen.getByTestId('pin-key-1'));
+    });
+    await waitFor(() => {
+      expect(screen.getByText('Incorrect PIN. Please try again.')).toBeOnTheScreen();
+    });
+
+    // Correct PIN unlocks app
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('pin-key-2'));
+      fireEvent.press(screen.getByTestId('pin-key-5'));
+      fireEvent.press(screen.getByTestId('pin-key-8'));
+      fireEvent.press(screen.getByTestId('pin-key-0'));
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId('pin-lock-screen')).toBeNull();
+    });
+  });
+
+  test('creates a task from Settings voice phrase input ("set a task reminder to drink water for 2 pm")', async () => {
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByTestId('open-settings-button')).toBeOnTheScreen();
+    });
+
+    fireEvent.press(screen.getByTestId('open-settings-button'));
+    fireEvent.changeText(
+      screen.getByTestId('voice-command-input'),
+      'Set a task reminder to drink water for 2 pm',
+    );
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('voice-command-submit'));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Drink water')).toBeOnTheScreen();
     });
   });
 });

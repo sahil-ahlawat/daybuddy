@@ -22,17 +22,18 @@ export const MAX_PENDING_NOTIFICATIONS = 60;
 export const NEAR_BUDGET_WARNING_THRESHOLD = 50;
 export const MAX_EXCEPTION_OCCURRENCES = 4;
 
-export const ANDROID_TASK_CHANNEL_ID = 'dailybuddy-tasks';
-export const ANDROID_MORNING_CHANNEL_ID = 'dailybuddy-morning';
+export const ANDROID_TASK_CHANNEL_ID = 'daybuddy-tasks';
+export const ANDROID_MORNING_CHANNEL_ID = 'daybuddy-morning';
 
 export interface NotificationPayloadData {
-  owner: 'dailybuddy';
+  owner: 'daybuddy';
   logicalKey: string;
   kind: ScheduledNotificationKind;
   taskId?: string;
   occurrenceDate?: DayKey;
   slot?: number;
   quoteId?: string;
+  url?: string;
 }
 
 export type PlannedTriggerSpec =
@@ -136,7 +137,7 @@ function createMorningDesired(
     const quote = getQuoteById(quoteId);
     const title = 'Good morning! Plan your day.';
     const body = quote
-      ? `${quote.text} — ${formatQuoteAttribution(quote)}`
+      ? `“${quote.text}” — ${formatQuoteAttribution(quote)}`
       : 'Take a quiet moment to plan your day.';
     const trigger: PlannedTriggerSpec = {
       type: 'weekly',
@@ -158,11 +159,12 @@ function createMorningDesired(
       priorityTier: 0,
       fingerprint: buildFingerprint(title, body, ANDROID_MORNING_CHANNEL_ID, trigger),
       data: {
-        owner: 'dailybuddy',
+        owner: 'daybuddy',
         logicalKey,
         kind: 'morning',
         slot: expoWeekday,
         quoteId: quote?.id,
+        url: 'daybuddy://morning',
       },
     });
   }
@@ -179,8 +181,9 @@ function createTaskDesiredCandidates(
 
   const todayKey = toDayKey(now);
   const nowMs = now.getTime();
-  const title = 'DailyBuddy · Task reminder';
+  const title = 'DayBuddy · Task reminder';
   const body = task.title;
+  const taskUrl = `daybuddy://task/${task.id}`;
 
   // 1. One-time task
   if (task.repeat.kind === 'never') {
@@ -188,10 +191,12 @@ function createTaskDesiredCandidates(
       return [];
     }
     const fireDate = makeLocalDate(task.startDate, task.time);
-    const fireMs = fireDate.getTime();
-    if (fireMs <= nowMs) {
+    const rawFireMs = fireDate.getTime();
+    if (rawFireMs <= nowMs) {
       return [];
     }
+    // Ensure at least 2s lead so iOS integer-second DateTrigger never sees <= 0s.
+    const fireMs = rawFireMs - nowMs < 2000 ? nowMs + 2000 : rawFireMs;
     const trigger: PlannedTriggerSpec = { type: 'date', timestampMs: fireMs };
     const logicalKey = `task:${task.id}:date:${task.startDate}`;
     return [
@@ -208,11 +213,12 @@ function createTaskDesiredCandidates(
         priorityTier: 1,
         fingerprint: buildFingerprint(title, body, ANDROID_TASK_CHANNEL_ID, trigger),
         data: {
-          owner: 'dailybuddy',
+          owner: 'daybuddy',
           logicalKey,
           kind: 'task_once',
           taskId: task.id,
           occurrenceDate: task.startDate,
+          url: taskUrl,
         },
       },
     ];
@@ -253,11 +259,12 @@ function createTaskDesiredCandidates(
           priorityTier: offset === 1 ? 1 : 2,
           fingerprint: buildFingerprint(title, body, ANDROID_TASK_CHANNEL_ID, trigger),
           data: {
-            owner: 'dailybuddy',
+            owner: 'daybuddy',
             logicalKey,
             kind: 'task_exception',
             taskId: task.id,
             occurrenceDate: excDateKey,
+            url: taskUrl,
           },
         });
       }
@@ -287,10 +294,11 @@ function createTaskDesiredCandidates(
       priorityTier: 1,
       fingerprint: buildFingerprint(title, body, ANDROID_TASK_CHANNEL_ID, trigger),
       data: {
-        owner: 'dailybuddy',
+        owner: 'daybuddy',
         logicalKey,
         kind: 'task_repeat',
         taskId: task.id,
+        url: taskUrl,
       },
     });
     return candidates;
@@ -321,12 +329,13 @@ function createTaskDesiredCandidates(
           priorityTier: weekOffset === 1 ? 1 : 2,
           fingerprint: buildFingerprint(title, body, ANDROID_TASK_CHANNEL_ID, trigger),
           data: {
-            owner: 'dailybuddy',
+            owner: 'daybuddy',
             logicalKey,
             kind: 'task_exception',
             taskId: task.id,
             occurrenceDate: excDateKey,
             slot: expoWeekday,
+            url: taskUrl,
           },
         });
       }
@@ -363,11 +372,12 @@ function createTaskDesiredCandidates(
       priorityTier: 1,
       fingerprint: buildFingerprint(title, body, ANDROID_TASK_CHANNEL_ID, trigger),
       data: {
-        owner: 'dailybuddy',
+        owner: 'daybuddy',
         logicalKey,
         kind: 'task_repeat',
         taskId: task.id,
         slot: expoWeekday,
+        url: taskUrl,
       },
     });
   }

@@ -32,7 +32,7 @@ export function TaskRow({
       style={[
         styles.row,
         {
-          backgroundColor: colors.surface,
+          backgroundColor: highlighted ? colors.selectedBg : colors.surface,
           borderColor: highlighted ? colors.gold : colors.border,
           borderWidth: highlighted ? 1.5 : 1,
         },

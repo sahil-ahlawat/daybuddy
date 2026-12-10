@@ -30,16 +30,16 @@ for mode,c in [('dark','#D9AD57'),('light','#9B732B')]:
  p=''.join(f'<path d="M 600 395 C {x} 330 {x} 160 600 80 C {1200-x} 160 {1200-x} 330 600 395Z" transform="rotate({ang} 600 395)" fill="{c}" fill-opacity=".075" stroke="{c}" stroke-opacity=".23" stroke-width="2"/>' for x,ang in [(440,-64),(450,-39),(460,-18),(465,0),(460,18),(450,39),(440,64)])
  q=svg(800,500,p+f'<path d="M 260 480 Q 490 352 700 480" fill="none" stroke="{c}" stroke-opacity=".2" stroke-width="2"/>'); (A/f'quote-lotus-{mode}.svg').write_text(q); render(q,A/f'quote-lotus-{mode}.png')
 # Store feature graphic and optional marketing screenshot frames (draft only until real captures).
-F='/usr/share/fonts/truetype/lato/';
-def font(n,b=False): return ImageFont.truetype(F+('Lato-Bold.ttf' if b else 'Lato-Regular.ttf'),n)
+F='/usr/share/fonts/truetype/ubuntu/';
+def font(n,b=False): return ImageFont.truetype(F+('Ubuntu-B.ttf' if b else 'Ubuntu-R.ttf'),n)
 def bg(w,h):
  im=Image.new('RGB',(w,h)); d=ImageDraw.Draw(im)
  for y in range(h):
   t=y/max(1,h-1); d.line((0,y,w,y),fill=tuple(round(a+(b-a)*t) for a,b in zip((36,31,19),(15,15,13))))
  return im
-im=bg(1024,500); d=ImageDraw.Draw(im); mark=Image.open(A/'logo.png').crop(Image.open(A/'logo.png').getbbox()); mark.thumbnail((230,230)); im.paste(mark,(110,130),mark); d.text((390,139),'DailyBuddy',font=font(67,True),fill='#F6E9CA'); d.text((394,231),'A little plan. A better day.',font=font(30),fill='#E5BC64'); d.text((394,289),'Plan  •  Focus  •  Grow',font=font(23),fill='#C2BAA9'); im.save(S/'google-play'/'feature-graphic-1024x500.png')
+im=bg(1024,500); d=ImageDraw.Draw(im); mark=Image.open(A/'logo.png').crop(Image.open(A/'logo.png').getbbox()); mark.thumbnail((230,230)); im.paste(mark,(110,130),mark); d.text((390,139),'DayBuddy',font=font(67,True),fill='#F6E9CA'); d.text((394,231),'A little plan. A better day.',font=font(30),fill='#E5BC64'); d.text((394,289),'Plan  •  Focus  •  Grow',font=font(23),fill='#C2BAA9'); im.save(S/'google-play'/'feature-graphic-1024x500.png')
 def frame(src, out, title, subtitle, w,h):
- im=bg(w,h); d=ImageDraw.Draw(im); d.text((w//2,int(h*.044)),'DAILYBUDDY',font=font(int(w*.027),True),anchor='mt',fill='#E5BC64'); d.text((w//2,int(h*.085)),title,font=font(int(w*.058),True),anchor='mt',fill='#F7F2E6'); d.text((w//2,int(h*.137)),subtitle,font=font(int(w*.032)),anchor='mt',fill='#C7C1B4'); shot=Image.open(src).convert('RGB'); shot.thumbnail((int(w*.86),int(h*.77)),Image.Resampling.LANCZOS); x=(w-shot.width)//2;y=int(h*.193); d.rounded_rectangle((x-7,y-7,x+shot.width+7,y+shot.height+7),radius=int(w*.04),fill='#A78342'); im.paste(shot,(x,y)); im.save(out)
+ im=bg(w,h); d=ImageDraw.Draw(im); d.text((w//2,int(h*.044)),'DAYBUDDY',font=font(int(w*.027),True),anchor='mt',fill='#E5BC64'); d.text((w//2,int(h*.085)),title,font=font(int(w*.058),True),anchor='mt',fill='#F7F2E6'); d.text((w//2,int(h*.137)),subtitle,font=font(int(w*.032)),anchor='mt',fill='#C7C1B4'); shot=Image.open(src).convert('RGB'); shot.thumbnail((int(w*.86),int(h*.77)),Image.Resampling.LANCZOS); x=(w-shot.width)//2;y=int(h*.193); d.rounded_rectangle((x-7,y-7,x+shot.width+7,y+shot.height+7),radius=int(w*.04),fill='#A78342'); im.paste(shot,(x,y)); im.save(out)
 # Run with real screenshot paths later, not concept images. See instructions in store/README.md.
 if len(sys.argv)>1:
  srcdir=Path(sys.argv[1]); outdir=Path(sys.argv[2]); outdir.mkdir(parents=True,exist_ok=True)

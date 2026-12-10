@@ -87,7 +87,7 @@ export function formatQuoteAttribution(quote: QuoteEntry): string {
   ) {
     return `${quote.source.reference} · inspired paraphrase`;
   }
-  return 'DailyBuddy · daily inspiration';
+  return 'DayBuddy · daily inspiration';
 }
 
 function isValidCycleOrder(order: unknown): order is string[] {
