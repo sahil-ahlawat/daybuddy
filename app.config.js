@@ -59,7 +59,8 @@ module.exports = ({ config }) => {
   return {
     ...config,
     name: 'DayBuddy',
-    slug: 'daybuddy',
+    // Keep existing Expo project slug matching extra.eas.projectId (user-facing name is DayBuddy).
+    slug: 'dailybuddy',
     owner: 'devsahilahlawat',
     scheme: 'daybuddy',
     version: '1.0.0',
