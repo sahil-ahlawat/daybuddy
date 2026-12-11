@@ -7,6 +7,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "export:web": "NODE_OPTIONS=\"--require ./scripts/node-polyfill.cjs\" EXPO_NO_TELEMETRY=1 expo export --platform web && node scripts/build-web-offline.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "jest --runInBand"
@@ -26,9 +27,11 @@
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.4",
     "react": "19.2.3",
+    "react-dom": "19.2.3",
     "react-native": "0.86.3",
     "react-native-google-mobile-ads": "^17.5.0",
-    "react-native-safe-area-context": "~5.7.0"
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-web": "^0.21.2"
   },
   "devDependencies": {
     "@testing-library/react-native": "^13.3.3",

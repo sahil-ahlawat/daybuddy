@@ -1,7 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker, {
-  DateTimePickerEvent,
-} from '@react-native-community/datetimepicker';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -20,10 +17,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   formatDisplayTime,
-  formatTimeHHMM,
   getDefaultNewTaskTime,
   MON_FIRST_WEEKDAYS,
-  parseTimeHHMM,
   WEEKDAY_FULL_NAMES,
   WEEKDAY_SHORT_NAMES,
 } from '../domain/calendar';
@@ -35,6 +30,7 @@ import {
 } from '../domain/recurrence';
 import { Repeat, Task } from '../domain/types';
 import { RADII, SPACING, ThemeColors } from '../theme';
+import { TimePickerField } from './TimePickerField';
 
 export interface TaskDraftInput {
   title: string;
@@ -76,13 +72,6 @@ function serializeRepeat(repeat: Repeat): string {
     return `custom:${normalizeCustomDays(repeat.days).join(',')}`;
   }
   return repeat.kind;
-}
-
-function buildTimePickerDate(hhmm: string): Date {
-  const parsed = parseTimeHHMM(hhmm) ?? { hour: 9, minute: 0 };
-  const d = new Date();
-  d.setHours(parsed.hour, parsed.minute, 0, 0);
-  return d;
 }
 
 function computeInitialValues(
@@ -221,14 +210,6 @@ function TaskSheetBody({
       closeHandlerRef.current = null;
     };
   });
-
-  const handleTimeChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowTimePicker(false);
-    }
-    if (event.type === 'dismissed' || !selectedDate) return;
-    setTime(formatTimeHHMM(selectedDate.getHours(), selectedDate.getMinutes()));
-  };
 
   const toggleCustomDay = (day: number) => {
     setCustomDays((prev) => {
@@ -405,12 +386,11 @@ function TaskSheetBody({
 
             {showTimePicker ? (
               <View style={styles.pickerContainer}>
-                <DateTimePicker
-                  value={buildTimePickerDate(time)}
-                  mode="time"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  themeVariant={isDark ? 'dark' : 'light'}
-                  onChange={handleTimeChange}
+                <TimePickerField
+                  valueHHMM={time}
+                  isDark={isDark}
+                  onChangeHHMM={setTime}
+                  onDismissAndroid={() => setShowTimePicker(false)}
                   testID="task-time-picker"
                 />
               </View>

@@ -1,7 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker, {
-  DateTimePickerEvent,
-} from '@react-native-community/datetimepicker';
 import Constants from 'expo-constants';
 import React, { useState } from 'react';
 import {
@@ -20,8 +17,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   formatDisplayTime,
-  formatTimeHHMM,
-  parseTimeHHMM,
 } from '../domain/calendar';
 import { formatRepeatLabel } from '../domain/recurrence';
 import { Settings, Task, ThemePreference } from '../domain/types';
@@ -32,6 +27,7 @@ import {
 } from '../services/notifications';
 import { RADII, SPACING, ThemeColors } from '../theme';
 import { PinSetupModal, PinSetupMode } from './PinLockScreen';
+import { TimePickerField } from './TimePickerField';
 
 interface SettingsSheetProps {
   visible: boolean;
@@ -70,13 +66,6 @@ const THEME_OPTIONS: readonly {
   { value: 'dark', label: 'Dark', icon: 'moon-outline' },
   { value: 'system', label: 'Follow device', icon: 'phone-portrait-outline' },
 ];
-
-function buildWakeDate(hhmm: string): Date {
-  const parsed = parseTimeHHMM(hhmm) ?? { hour: 7, minute: 0 };
-  const d = new Date();
-  d.setHours(parsed.hour, parsed.minute, 0, 0);
-  return d;
-}
 
 export function SettingsSheet({
   visible,
@@ -132,19 +121,6 @@ export function SettingsSheet({
   const privacyUrl = getPrivacyPolicyUrl();
   const supportUrl = getSupportUrl();
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
-
-  const handleWakeTimeChange = (
-    event: DateTimePickerEvent,
-    selectedDate?: Date,
-  ) => {
-    if (Platform.OS === 'android') {
-      setShowWakePicker(false);
-    }
-    if (event.type === 'dismissed' || !selectedDate) return;
-    void onChangeWakeTime(
-      formatTimeHHMM(selectedDate.getHours(), selectedDate.getMinutes()),
-    );
-  };
 
   const handleOpenPrivacyPolicy = async () => {
     if (!privacyUrl) {
@@ -484,12 +460,13 @@ export function SettingsSheet({
                   </Pressable>
 
                   {showWakePicker ? (
-                    <DateTimePicker
-                      value={buildWakeDate(settings.wakeTime)}
-                      mode="time"
-                      display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                      themeVariant={isDark ? 'dark' : 'light'}
-                      onChange={handleWakeTimeChange}
+                    <TimePickerField
+                      valueHHMM={settings.wakeTime}
+                      isDark={isDark}
+                      onChangeHHMM={(hhmm) => {
+                        void onChangeWakeTime(hhmm);
+                      }}
+                      onDismissAndroid={() => setShowWakePicker(false)}
                       testID="wake-time-picker"
                     />
                   ) : null}

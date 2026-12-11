@@ -8,6 +8,7 @@ import {
   AppState,
   BackHandler,
   Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -104,6 +105,20 @@ function DayBuddyHome() {
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
   }, [colors.background]);
+
+  useEffect(() => {
+    if (
+      Platform.OS === 'web' &&
+      typeof navigator !== 'undefined' &&
+      'serviceWorker' in navigator
+    ) {
+      const rawBase = process.env.EXPO_PUBLIC_BASE_URL ?? '';
+      const basePrefix = rawBase ? `/${rawBase.replace(/^\/+|\/+$/g, '')}` : '';
+      const swUrl = `${basePrefix}/sw.js`;
+      const scope = basePrefix ? `${basePrefix}/` : '/';
+      navigator.serviceWorker.register(swUrl, { scope }).catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     if (planner.hydrated) {

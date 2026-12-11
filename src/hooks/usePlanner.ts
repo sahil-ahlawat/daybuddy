@@ -1,5 +1,4 @@
 import * as Crypto from 'expo-crypto';
-import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, AppStateStatus, Linking, Platform } from 'react-native';
 import {
@@ -33,11 +32,13 @@ import {
 import { parseDayBuddyDeepLink, parseVoiceTaskCommand } from '../domain/voiceCommand';
 import {
   cancelAllOwnedNotifications,
+  clearLastNotificationResponse,
   getNotificationPermissionSummary,
-  parseNotificationResponse,
+  ParsedNotificationTap,
   PermissionStatusKind,
   reconcileNotifications,
   requestNotificationPermission,
+  subscribeNotificationResponses,
 } from '../services/notifications';
 import {
   createScreenLockConfig,
@@ -416,9 +417,7 @@ export function usePlanner(
 
   // Notification tap handling (cold start + background/foreground taps, deduped).
   const handleNotificationTap = useCallback(
-    async (response: Notifications.NotificationResponse | null | undefined) => {
-      const parsed = parseNotificationResponse(response);
-      if (!parsed) return;
+    async (parsed: ParsedNotificationTap) => {
       if (handledTapKeysRef.current.has(parsed.dedupeKey)) return;
       handledTapKeysRef.current.add(parsed.dedupeKey);
 
@@ -442,7 +441,7 @@ export function usePlanner(
           }
         }
         emitNavigationEvent({ id: `notif-morning-${Date.now()}`, kind: 'morning' });
-        void Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+        clearLastNotificationResponse();
         return;
       }
 
@@ -461,7 +460,7 @@ export function usePlanner(
             message: 'That reminder task is no longer in your list.',
           });
         }
-        void Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+        clearLastNotificationResponse();
       }
     },
     [emitNavigationEvent],
@@ -469,22 +468,9 @@ export function usePlanner(
 
   useEffect(() => {
     if (!hydrated || corruptError) return;
-    let active = true;
-
-    void Notifications.getLastNotificationResponseAsync().then((response) => {
-      if (active && response) {
-        void handleNotificationTap(response);
-      }
+    return subscribeNotificationResponses((parsed) => {
+      void handleNotificationTap(parsed);
     });
-
-    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-      void handleNotificationTap(response);
-    });
-
-    return () => {
-      active = false;
-      sub.remove();
-    };
   }, [corruptError, handleNotificationTap, hydrated]);
 
   const enableNotifications = useCallback(async (): Promise<PermissionStatusKind> => {

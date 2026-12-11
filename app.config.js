@@ -55,6 +55,8 @@ module.exports = ({ config }) => {
     process.env.EXPO_PUBLIC_IOS_BUNDLE_ID || 'com.varjiis.daybuddy';
   const androidPackage =
     process.env.EXPO_PUBLIC_ANDROID_PACKAGE || 'com.varjiis.daybuddy';
+  const rawBaseUrl = process.env.EXPO_BASE_URL || process.env.EXPO_PUBLIC_BASE_URL || '';
+  const baseUrl = rawBaseUrl ? `/${rawBaseUrl.replace(/^\/+|\/+$/g, '')}` : '';
 
   return {
     ...config,
@@ -67,6 +69,18 @@ module.exports = ({ config }) => {
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
     icon: './assets/brand/icon.png',
+    web: {
+      bundler: 'metro',
+      output: 'single',
+      favicon: './assets/brand/icon.png',
+    },
+    ...(baseUrl
+      ? {
+          experiments: {
+            baseUrl,
+          },
+        }
+      : {}),
     ios: {
       supportsTablet: false,
       bundleIdentifier: iosBundleId,

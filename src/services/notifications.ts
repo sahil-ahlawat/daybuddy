@@ -370,3 +370,33 @@ export function parseNotificationResponse(
       typeof data.occurrenceDate === 'string' ? data.occurrenceDate : undefined,
   };
 }
+
+export function clearLastNotificationResponse(): void {
+  void Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+}
+
+export function subscribeNotificationResponses(
+  onTap: (parsed: ParsedNotificationTap) => void,
+): () => void {
+  let active = true;
+
+  void Notifications.getLastNotificationResponseAsync().then((response) => {
+    if (!active || !response) return;
+    const parsed = parseNotificationResponse(response);
+    if (parsed) {
+      onTap(parsed);
+    }
+  });
+
+  const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+    const parsed = parseNotificationResponse(response);
+    if (parsed) {
+      onTap(parsed);
+    }
+  });
+
+  return () => {
+    active = false;
+    sub.remove();
+  };
+}
